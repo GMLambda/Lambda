@@ -107,6 +107,10 @@ function MAPSCRIPT:PostInit()
             v:SetKeyValue("showwait", "0") -- Don't let the players know, this is subtile.
             v:SetKeyValue("disableendtouch", "1")
         end
+
+        ents.WaitForEntityByName("lcs_pushbutton", function(ent)
+            ent:SetKeyValue("target1", "citizen_3*")
+        end)
     end
 end
 
