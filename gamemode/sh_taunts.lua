@@ -100,7 +100,7 @@ AddModelTaunts("female", {
         { "Behind you", {"vo/npc/female01/behindyou01.wav", "vo/npc/female01/behindyou02.wav"} },
         { "Heads up", {"vo/npc/female01/headsup01.wav", "vo/npc/female01/headsup02.wav"} },
         { "Help", "vo/npc/female01/help01.wav" },
-        { "Run for your life", {"vo/npc/female01/runforyourlife01.wav", "vo/npc/female01/runforyourlife02.wav", "vo/npc/female01/runforyourlife03.wav"} },
+        { "Run for your life", {"vo/npc/female01/runforyourlife01.wav", "vo/npc/female01/runforyourlife02.wav"} },
         { "Here they come", "vo/npc/female01/heretheycome01.wav" },
         { "Combine", {"vo/npc/female01/combine01.wav", "vo/npc/female01/combine02.wav"} },
         { "Zombies", {"vo/npc/female01/zombies01.wav", "vo/npc/female01/zombies02.wav"} },
