@@ -73,6 +73,30 @@ MAPSCRIPT.Checkpoints = {
 }
 
 function MAPSCRIPT:PostInit()
+    if VERSION <= 260917 then
+        local alyxPickupLogic = ents.Create("lambda_lua_logic")
+        alyxPickupLogic:SetName("alyx_pickup_logic")
+        alyxPickupLogic:Spawn()
+        alyxPickupLogic.OnRunLua = function(s)
+            local alyx = ents.FindFirstByName("alyx")
+            if not IsValid(alyx) then
+                return
+            end
+
+            local shotguns = ents.FindInSphere(alyx:GetPos(), 256)
+            for _, shotgun in pairs(shotguns) do
+                if shotgun:GetClass() == "weapon_shotgun" and IsValid(shotgun:GetOwner()) == false then
+                    alyx:SetTarget(shotgun)
+                    alyx:SetSchedule(SCHED_NEW_WEAPON)
+                    break
+                end
+            end
+        end
+
+        ents.WaitForEntityByName("trigger_shotgun", function(ent)
+            ent:Fire("AddOutput", "OnTrigger alyx_pickup_logic,RunLua,,3,-1")
+        end)
+    end
 end
 
 return MAPSCRIPT
