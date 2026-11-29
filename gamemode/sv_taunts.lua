@@ -38,7 +38,7 @@ local function GetNearbyAllies(ply)
 end
 
 local function CommandAlliesToAttack(ply, target)
-    if IsFriendEntityName(target:GetClass()) == false then return end
+    if IsFriendEntityName(target:GetClass()) == true then return end
     local allies = GetNearbyAllies(ply)
     for _, v in pairs(allies) do
         v:SetEnemy(target)
@@ -105,7 +105,9 @@ function GM:PlayPlayerTaunt(ply, category, tauntIndex)
     end
 
     local taunts = self:GetTaunts(categoryId, mdlCategory)
+    if taunts == nil then return end
     local taunt = taunts[tauntIndex]
+    if taunt == nil then return end
     local snd = table.Random(taunt.Sounds)
     if taunt.Name == "Over here" then
         ply:SendLua[[RunConsoleCommand("act", "wave")]]
@@ -127,8 +129,8 @@ end
 net.Receive(
     "PlayerStartTaunt",
     function(len, ply)
-        local categoryId = net.ReadInt(16)
-        local tauntIndex = net.ReadInt(16)
+        local categoryId = net.ReadUInt(3)
+        local tauntIndex = net.ReadUInt(4)
         GAMEMODE:PlayPlayerTaunt(ply, categoryId, tauntIndex)
     end
 )

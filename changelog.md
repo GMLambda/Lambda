@@ -7,6 +7,7 @@
 - Improved: Cockroach behavior, they now flee properly, avoid walls and move faster.
 - Improved: Enemy scaling is now based on the difficulty setting.
 - Improved: Rebalance enemy spawn scaling.
+- Improved: Player speech menu is now a radial menu with categories, selected by mouse direction.
 - Added: Setting to disable vehicle collisions.
 - Fixed: Bad lightning by forcing r_radiosity convar to 4.
 - Fixed: Multiple weapons dissolving when an NPC dies.
@@ -31,6 +32,7 @@
 - Fixed: Triggers were always active to workaround an issue invalidating touch when enabled, now uses an optimization to avoid that.
 - Fixed: d2_coast_10: Medic not opening the lighthouse door after being killed and respawned.
 - Fixed: Players unable to enter any vehicle after dying in their vehicle and someone else taking it over.
+- Fixed: Pointing at an enemy with "Over there" not ordering nearby allies to attack it.
 
 0.9.29
 - Improved: Use new checkpoint structure in mapscripts where possible with better positioning (first 5 chapters).
