@@ -210,6 +210,34 @@ local function GetLayout()
     return Layout
 end
 
+local function GetLabelCenter(dx, dy, halfW, halfH, t)
+    local ax, ay = dx * t, dy * t
+    if math_abs(dx) + 0.001 >= math_abs(dy) then
+        return ax + (dx > 0 and halfW or -halfW), ay
+    end
+    return ax, ay + (dy > 0 and halfH or -halfH)
+end
+
+local function GetBoxDistance(x, y, halfW, halfH)
+    local nx = math_max(math_abs(x) - halfW, 0)
+    local ny = math_max(math_abs(y) - halfH, 0)
+    return math_sqrt(nx * nx + ny * ny)
+end
+
+local function GetLabelDistance(dx, dy, halfW, halfH, radius)
+    local lo, hi = radius, radius + (halfW + halfH) * 2
+    for _ = 1, 16 do
+        local mid = (lo + hi) * 0.5
+        local x, y = GetLabelCenter(dx, dy, halfW, halfH, mid)
+        if GetBoxDistance(x, y, halfW, halfH) >= radius then
+            hi = mid
+        else
+            lo = mid
+        end
+    end
+    return hi
+end
+
 local function GetLineLayout(layout, mdlCategory, categoryId, taunts)
     local count = #taunts
     layout.Lines[mdlCategory] = layout.Lines[mdlCategory] or {}
@@ -227,9 +255,10 @@ local function GetLineLayout(layout, mdlCategory, categoryId, taunts)
         local rad = math_rad(a)
         local dx, dy = math_cos(rad), math_sin(rad)
         local textW, textH = surface.GetTextSize(taunts[i].Name)
-        local push = math_abs(dx) * textW * 0.5 + math_abs(dy) * textH * 0.5
-        local labelX = cx + dx * (labelRadius + push)
-        local labelY = cy + dy * (labelRadius + push)
+        local t = GetLabelDistance(dx, dy, textW * 0.5, textH * 0.5, labelRadius)
+        local labelX, labelY = GetLabelCenter(dx, dy, textW * 0.5, textH * 0.5, t)
+        labelX = cx + labelX
+        labelY = cy + labelY
         labelX = math.Clamp(labelX, margin + textW * 0.5, layout.W - margin - textW * 0.5)
         labelY = math.Clamp(labelY, margin + textH * 0.5, layout.H - margin - textH * 0.5)
         local gap = count > 1 and 1 or 0

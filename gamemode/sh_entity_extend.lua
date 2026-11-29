@@ -21,9 +21,11 @@ local function EstimateModelCategory(ent)
     if ziplineAttachment ~= 0 then return "combine" end
     local seq
     seq = ent:LookupSequence("d3_c17_07_Kidnap")
-    if seq ~= nil and seq > 0 then return "combine" end
+    if seq ~= nil and seq > 0 then return "metropolice" end
 
     local mdlLower = mdl:lower()
+    if mdlLower:find("police", 1, true) then return "metropolice" end
+    if mdlLower:find("combine", 1, true) then return "combine" end
     if mdlLower:find("monk.mdl", 1, true) then return "monk" end
     if mdlLower:find("barney.mdl", 1, true) then return "barney" end
     if mdlLower:find("alyx.mdl", 1, true) then return "alyx" end
@@ -31,9 +33,18 @@ local function EstimateModelCategory(ent)
     if mdlLower:find("kleiner", 1, true) then return "kleiner" end
     if mdlLower:find("magnusson", 1, true) then return "male" end
     if mdlLower:find("mossman", 1, true) then return "female" end
-    if mdlLower:find("odessa", 1, true) then return "male" end
+    if mdlLower:find("odessa", 1, true) then return "odessa" end
     if mdlLower:find("breen", 1, true) then return "breen" end
-    if mdlLower:find("eli", 1, true) then return "eli" end
+    if mdlLower:find("/eli.mdl", 1, true) then return "eli" end
+
+    local isMale = false
+    for _, sub in ipairs(ent:GetSubModels() or {}) do
+        local subName = sub.name:lower()
+        if subName:find("f_anm", 1, true) or subName:find("female", 1, true) then return "female" end
+        if subName:find("m_anm", 1, true) or subName:find("male", 1, true) then isMale = true end
+    end
+    if isMale then return "male" end
+
     if mdlLower:find("female", 1, true) or ent:LookupBone("ValveBiped.Bip01_R_Pectoral") or ent:LookupBone("ValveBiped.Bip01_L_Pectoral") then return "female" end
 
     return "male"
