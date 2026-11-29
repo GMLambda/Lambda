@@ -149,7 +149,7 @@ if SERVER then
     function GM:CleanUpVehicles()
         DbgPrint("Cleaning up vehicles..")
         for vehicle, _ in pairs(self.ActiveVehicles) do
-            if IsValid(k) then
+            if IsValid(vehicle) then
                 DbgPrint("Removing vehicle: " .. tostring(vehicle))
                 vehicle:ClearAllOutputs()
                 vehicle:Remove()
@@ -400,6 +400,7 @@ if SERVER then
                 DbgPrint("Player " .. tostring(ply) .. " gets ownership of vehicle: " .. tostring(vehicle))
                 self:VehicleSetPlayerOwner(vehicle, ply)
                 self:PlayerSetVehicleOwned(ply, vehicle)
+                self:VehicleSetCanTakeOver(vehicle, false)
             end
         end
 
@@ -438,6 +439,9 @@ if SERVER then
         if ply:Alive() == false then
             if vehicleType ~= VEHICLE_PASSENGER then
                 self:VehicleSetPlayerOwner(vehicle, NULL)
+                if self:PlayerGetVehicleOwned(ply) == vehicle then
+                    self:PlayerSetVehicleOwned(ply, nil)
+                end
                 self:VehicleDriverKilled(vehicle, ply)
             end
         else
