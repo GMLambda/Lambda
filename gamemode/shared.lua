@@ -10,7 +10,6 @@ include("sh_convars.lua")
 include("sh_string_extend.lua")
 include("sh_interpvalue.lua")
 include("sh_timestamp.lua")
-include("sh_gma.lua")
 include("sh_surfaceproperties.lua")
 include("sh_player_list.lua")
 include("sh_mapdata.lua")
@@ -143,7 +142,6 @@ function GM:OnGamemodeLoaded()
     self:LoadGameTypes()
     self:SetGameType(lambda_gametype:GetString())
     self:InitSettings()
-    self:MountRequiredContent()
 end
 
 function GM:Initialize()
@@ -310,44 +308,6 @@ function GM:CheckStuckScenes()
             ent.WaitingForActor = false
         end
     end
-end
-
-function GM:MountRequiredContent()
-    local gametype = self:GetGameType()
-    local filename = "lambda_mount_" .. gametype.GameType .. ".dat"
-    local mountFiles = gametype.MountContent or {}
-    if table.Count(mountFiles) == 0 then return true end
-
-    if file.Exists(filename, "DATA") == false then
-        DbgPrint("Creating new GMA mount package...")
-
-        if GMA.CreatePackage(mountFiles, filename) == false then
-            DbgPrint("Unable to create GMA archive, make sure you have the required content mounted.")
-
-            return
-        end
-
-        DbgPrint("OK.")
-    else
-        DbgPrint("Found pre-existing GMA archive, no need to generate.")
-    end
-
-    if file.Exists(filename, "DATA") == false then
-        -- What?
-        DbgPrint("Unable to find the GMA archive, unable to mount.")
-
-        return
-    end
-
-    local res, _ = game.MountGMA("data/" .. filename)
-
-    if res == false then
-        DbgPrint("Unable to mount the required GMA, you may be unable to play.")
-
-        return
-    end
-
-    DbgPrint("Mounted content!")
 end
 
 function GM:ResetSceneCheck()
