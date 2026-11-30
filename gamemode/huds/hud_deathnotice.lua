@@ -139,6 +139,10 @@ function GM:AddDeathNoticeFromData(data)
         if bit.band(dmgType, DMG_BLAST) ~= 0 and WEAPON_TYPES[inflictor.class] ~= true then
             death.icon = "env_explosion"
         end
+
+        if bit.band(dmgType, bit.bor(DMG_PHYSGUN, DMG_REMOVENORAGDOLL)) ~= 0 then
+            death.icon = "weapon_physcannon"
+        end
     end
 
     -- Attacker processing
