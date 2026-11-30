@@ -9,7 +9,7 @@ local IsValid = IsValid
 
 -- Turn this off when we are sure it is all correct.
 local WARN_ON_FRIENDLY_SCALING = true
-local SIMULATE_HIGH_PLAYERCOUNT = true
+local lambda_simulate_high_playercount = GetConVar("lambda_simulate_high_playercount") or CreateConVar("lambda_simulate_high_playercount", "0", FCVAR_REPLICATED, "Simulate a high player count for NPC maker scaling")
 
 DEFINE_BASECLASS("lambda_entity")
 ENT.Base = "lambda_entity"
@@ -217,7 +217,7 @@ function ENT:ShouldScale()
 end
 
 local function GetPlayerCount()
-    if SIMULATE_HIGH_PLAYERCOUNT then
+    if lambda_simulate_high_playercount:GetBool() then
         return 35 -- Simulate
     end
     local actual = player.GetCount()
@@ -412,10 +412,11 @@ end
 
 function ENT:MakerThink()
     --DbgPrint(self, "ENT:MakerThink", ent)
-    if self.CachedPlayerCount ~= player.GetCount() then
+    local playerCount = GetPlayerCount()
+    if self.CachedPlayerCount ~= playerCount then
         self.CachedMaxNPCCount = nil
         self.CachedMaxLiveChildren = nil
-        self.CachedPlayerCount = player.GetCount()
+        self.CachedPlayerCount = playerCount
     end
 
     local curTime = CurTime()
