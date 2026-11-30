@@ -54,6 +54,8 @@ local function CreateFonts()
     killicon.Add("npc_manhack", "killicons/npc_manhack_killicon", Color_Icon)
     killicon.Add("fall", "killicons/worldspawn_killicon", Color_Icon)
     killicon.Add("combine_mine", "killicons/combine_mine_killicon", Color_Icon)
+    killicon.Add("default", "HUD/killicons/default", Color_Icon)
+    killicon.AddAlias("suicide", "default")
 end
 
 local DeathsData = {
