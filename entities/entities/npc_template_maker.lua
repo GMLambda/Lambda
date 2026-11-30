@@ -30,7 +30,12 @@ function ENT:PreInitialize()
     self:SetInputFunction("SpawnNPCInRadius", self.MakeNPCInRadius)
     self:SetInputFunction("SpawnNPCInLine", self.MakeNPCInLine)
     self:SetInputFunction("SpawnMultiple", self.MakeMultipleNPCS)
+    self:SetInputFunction("ForceSpawn", self.InputForceSpawn)
     self:SetInputFunction("ChangeDestinationGroup", self.ChangeDestinationGroup)
+end
+
+function ENT:InputForceSpawn()
+    self:MakeMultipleNPCS(self:GetScaledMaxLiveChildren() - self:GetNWVar("LiveChildren"))
 end
 
 function ENT:KeyValue(key, val)
