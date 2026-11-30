@@ -9,7 +9,6 @@ local IsValid = IsValid
 
 -- Turn this off when we are sure it is all correct.
 local WARN_ON_FRIENDLY_SCALING = true
-local lambda_simulate_high_playercount = GetConVar("lambda_simulate_high_playercount") or CreateConVar("lambda_simulate_high_playercount", "0", FCVAR_REPLICATED, "Simulate a high player count for NPC maker scaling")
 
 DEFINE_BASECLASS("lambda_entity")
 ENT.Base = "lambda_entity"
@@ -216,34 +215,14 @@ function ENT:ShouldScale()
     return true
 end
 
-local function GetPlayerCount()
-    if lambda_simulate_high_playercount:GetBool() then
-        return 35 -- Simulate
-    end
-    local actual = player.GetCount()
-    return actual
-end
-
--- The officially recommended supported maximum player count for scaling.
-local SOFT_CAP_PLAYERS = 24
-local SOFT_CAP_MULT   = 6.0
-local TAIL_BASE       = 1.0
-
 function ScaleCount(original, tightness)
     if original == 0 then
         return 0
     end
-    tightness = tightness or 1.0
-    local pc = GetPlayerCount()
-    if pc == 0 then
+    if GAMEMODE:GetScalingPlayerCount() == 0 then
         return 0
     end
-    local soft = math.min(pc, SOFT_CAP_PLAYERS)
-    local tail = math.max(pc - SOFT_CAP_PLAYERS, 0)
-    local targetMult = 1 + (SOFT_CAP_MULT - 1) * tightness
-    local linear = 1 + (soft - 1) * ((targetMult - 1) / (SOFT_CAP_PLAYERS - 1))
-    local extra  = math.sqrt(tail) * TAIL_BASE * tightness
-    return math.max(1, math.ceil(original * (linear + extra)))
+    return math.max(1, math.ceil(original * GAMEMODE:GetNPCScaleMultiplier(tightness)))
 end
 
 function ENT:GetScaleTightness()
@@ -412,7 +391,7 @@ end
 
 function ENT:MakerThink()
     --DbgPrint(self, "ENT:MakerThink", ent)
-    local playerCount = GetPlayerCount()
+    local playerCount = GAMEMODE:GetScalingPlayerCount()
     if self.CachedPlayerCount ~= playerCount then
         self.CachedMaxNPCCount = nil
         self.CachedMaxLiveChildren = nil

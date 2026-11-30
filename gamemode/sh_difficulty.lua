@@ -151,6 +151,30 @@ function GM:GetNPCSpawningScale()
     return data.NPCSpawningScale
 end
 
+local lambda_simulate_high_playercount = GetConVar("lambda_simulate_high_playercount") or CreateConVar("lambda_simulate_high_playercount", "0", FCVAR_REPLICATED, "Simulate a high player count for NPC maker scaling")
+local SIMULATED_PLAYER_COUNT = 35
+local SOFT_CAP_PLAYERS = 24
+local SOFT_CAP_MULT = 6.0
+local TAIL_BASE = 1.0
+
+function GM:GetScalingPlayerCount()
+    if lambda_simulate_high_playercount:GetBool() then
+        return SIMULATED_PLAYER_COUNT
+    end
+    return player.GetCount()
+end
+
+function GM:GetNPCScaleMultiplier(tightness)
+    tightness = tightness or 1.0
+    local pc = math.max(self:GetScalingPlayerCount(), 1)
+    local soft = math.min(pc, SOFT_CAP_PLAYERS)
+    local tail = math.max(pc - SOFT_CAP_PLAYERS, 0)
+    local targetMult = 1 + (SOFT_CAP_MULT - 1) * tightness
+    local linear = 1 + (soft - 1) * ((targetMult - 1) / (SOFT_CAP_PLAYERS - 1))
+    local extra = math.sqrt(tail) * TAIL_BASE * tightness
+    return linear + extra
+end
+
 function GM:AdjustDifficulty()
     if player.GetCount() == 0 then return end -- calling game.SetSkilLLevel can crash if gamesrules is nullptr, so we just use it once players are around.
     local difficulty = self:GetDifficulty()

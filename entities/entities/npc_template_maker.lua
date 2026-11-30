@@ -312,13 +312,10 @@ function ENT:GetSpawnPosInRadius(hull, checkVisible)
 
     for y = 0, 360, step do
         ang.y = y
-        local testRadius = radius
-
-        for radiusDivider = 5, 10 do
-            local n = radiusDivider / 10
-            local subRadius = radius * n
-            local traceRadius = math.random(testRadius - subRadius, testRadius)
-            testRadius = testRadius - subRadius
+        for band = 0, 5 do
+            local outer = radius * (1 - band / 6)
+            local inner = radius * (1 - (band + 1) / 6)
+            local traceRadius = inner + math.random() * (outer - inner)
             local dir = ang:Forward()
             local testPos = pos + (dir * traceRadius)
 
