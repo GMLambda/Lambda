@@ -82,6 +82,10 @@ function GM:EntityTakeDamage(target, dmginfo)
     DbgPrint(target, "PhysgunDamage: " .. tostring(target.IsPhysgunDamage))
 
     if target:IsNPC() then
+        if IsValid(attacker) and attacker:IsNPC() and IsFriendEntityName(target:GetClass()) and not IsFriendEntityName(attacker:GetClass()) then
+            dmginfo:ScaleDamage(1 / self:GetNPCScaleMultiplier(self:GetNPCSpawningScale()))
+        end
+
         if dmginfo:IsDamageType(DMG_CLUB) or dmginfo:IsDamageType(DMG_SLASH) then
             -- BUG: https://github.com/Facepunch/garrysmod-issues/issues/3704
             -- Only trace attacks will call scale.
