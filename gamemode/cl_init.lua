@@ -398,6 +398,8 @@ function GM:PlayerBindPress(ply, bind, pressed, code)
     else
         if self:IsTauntSelectionOpen() == true and self:TauntSelectionInput(ply, bind, pressed) == true then return true end
     end
+
+    if self:WeaponSelectionInput(ply, bind, pressed) == true then return true end
 end
 
 function GM:PlayerClassChanged(ply, newID)

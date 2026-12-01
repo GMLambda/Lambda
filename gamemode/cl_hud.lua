@@ -15,6 +15,7 @@ include("huds/hud_deathnotice.lua")
 include("huds/hud_scoreboard.lua")
 include("huds/hud_credits.lua")
 include("huds/hud_quickinfo.lua")
+include("huds/hud_weaponselection.lua")
 --local DbgPrint = GetLogging("HUD")
 DEFINE_BASECLASS("gamemode_base")
 local IsValid = IsValid
@@ -133,6 +134,8 @@ function GM:HUDShouldDraw(hudName)
     elseif hudName == "CHudSuitPower" then
         -- We have our own AUX power display.
         return false
+    elseif hudName == "CHudWeaponSelection" then
+        return false
     end
 
     return true
@@ -147,6 +150,7 @@ function GM:HUDPaint()
     hook.Run("DrawDeathNotice")
     hook.Run("DrawTauntsMenu")
     hook.Run("DrawMetrics")
+    hook.Run("DrawWeaponSelectionMenu")
 
     local chcVar = lambda_crosshair:GetInt()
 
