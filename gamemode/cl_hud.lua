@@ -24,7 +24,7 @@ local function AskWeapon(ply, hud, wep)
     if IsValid(wep) and wep.HUDShouldDraw ~= nil then return wep.HUDShouldDraw(wep, name) end
 end
 
-local hidehud = GetConVar("hidehud")
+local hidehud = GetConVar("hidehud") or CreateConVar("hidehud", "0", 0, "Hides the HUD")
 local MenuCookieStr = "LambdaMenuOpened"
 local NextMenuHint = SysTime()
 local MenuHintInitialDelay = 5
