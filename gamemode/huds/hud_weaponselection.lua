@@ -14,13 +14,36 @@ local BOX_ALPHA = 90
 local SELECTED_BOX_ALPHA = 150
 local EMPTY_BOX_ALPHA = 70
 local TEXT_ALPHA = 220
+local GLOW_PULSE = 3
+local GLOW_PULSE_TIME = 0.5
 local FONT_NUMBER = "HudSelectionNumbers"
-local FONT_TEXT = "HudSelectionText"
+local FONT_TEXT = "LambdaWeaponSelectionText"
+local FONT_TEXT_GLOW = "LambdaWeaponSelectionTextGlow"
 local FONT_ICON = "LambdaWeaponSelectionIcon"
 local FONT_ICON_SELECTED = "LambdaWeaponSelectionIconGlow"
 local EMPTY_COLOR = Color(255, 0, 0)
 
-local function CreateIconFonts()
+local function CreateFonts()
+    surface.CreateFont(FONT_TEXT, {
+        font = "Verdana",
+        size = util.ScreenScaleH(7),
+        weight = 700,
+        blursize = 0,
+        scanlines = 0,
+        antialias = true,
+        additive = true
+    })
+
+    surface.CreateFont(FONT_TEXT_GLOW, {
+        font = "Verdana",
+        size = util.ScreenScaleH(7),
+        weight = 700,
+        blursize = util.ScreenScaleH(2),
+        scanlines = 2,
+        antialias = true,
+        additive = true
+    })
+
     surface.CreateFont(FONT_ICON, {
         font = "HalfLife2",
         size = util.ScreenScaleH(64),
@@ -42,8 +65,8 @@ local function CreateIconFonts()
     })
 end
 
-CreateIconFonts()
-hook.Add("OnScreenSizeChanged", "LambdaWeaponSelectionFonts", CreateIconFonts)
+CreateFonts()
+hook.Add("OnScreenSizeChanged", "LambdaWeaponSelectionFonts", CreateFonts)
 
 local WEAPON_ICONS = {
     ["weapon_smg1"] = "a",
@@ -68,7 +91,8 @@ local Selection = {
     Open = false,
     Fast = false,
     Weapon = nil,
-    Time = 0
+    Time = 0,
+    ChangeTime = 0
 }
 
 local function CloseSelection()
@@ -78,10 +102,19 @@ local function CloseSelection()
 end
 
 local function OpenSelection(wep, fast)
+    if Selection.Weapon ~= wep then
+        Selection.ChangeTime = RealTime()
+    end
+
     Selection.Open = not fast
     Selection.Fast = fast
     Selection.Weapon = wep
     Selection.Time = RealTime()
+end
+
+local function GetGlowBlur()
+    local fraction = (RealTime() - Selection.ChangeTime) / GLOW_PULSE_TIME
+    return math.max(GLOW_PULSE * (1 - fraction), 0)
 end
 
 local function CanUseWeaponSelection(ply)
@@ -268,9 +301,23 @@ local function DrawBox(x, y, w, h, bgColor, boxAlpha, alpha, number, textColor)
     surface.DrawText(tostring(number))
 end
 
-local function DrawWeaponIcon(wep, x, y, w, h, col, alpha)
+local function DrawGlowText(text, x, y, col, alpha, blur)
+    for i = blur, 0, -1 do
+        if i <= 0 then break end
+        surface.SetTextColor(col.r, col.g, col.b, alpha * math.min(i, 1))
+        surface.SetTextPos(x, y)
+        surface.DrawText(text)
+    end
+end
+
+local function DrawWeaponIcon(wep, x, y, w, h, col, alpha, blur)
     if wep:IsScripted() and wep.DrawWeaponSelection ~= nil then
         wep:DrawWeaponSelection(x, y, w, h, 255 * alpha)
+        for i = blur, 0, -1 do
+            if i <= 0 then break end
+            wep:DrawWeaponSelection(x, y, w, h, 255 * alpha * math.min(i, 1))
+        end
+
         return
     end
 
@@ -284,23 +331,33 @@ local function DrawWeaponIcon(wep, x, y, w, h, col, alpha)
     surface.SetFont(FONT_ICON_SELECTED)
     surface.SetTextPos(iconX, iconY)
     surface.DrawText(icon)
+    DrawGlowText(icon, iconX, iconY, col, 255 * alpha, blur)
     surface.SetFont(FONT_ICON)
+    surface.SetTextColor(col.r, col.g, col.b, 255 * alpha)
     surface.SetTextPos(iconX, iconY)
     surface.DrawText(icon)
 end
 
-local function DrawWeaponBox(ply, wep, selected, x, y, w, h, alpha, number, textColor, bgColor)
+local function DrawWeaponBox(ply, wep, selected, x, y, w, h, alpha, number, textColor, bgColor, blur)
     DrawBox(x, y, w, h, bgColor, selected and SELECTED_BOX_ALPHA or BOX_ALPHA, alpha, number, textColor)
     local col = IsSelectable(ply, wep) and textColor or EMPTY_COLOR
     if selected then
-        DrawWeaponIcon(wep, x, y, w, h, col, alpha)
+        DrawWeaponIcon(wep, x, y, w, h, col, alpha, blur)
     end
 
     local name = GetWeaponName(wep)
     surface.SetFont(FONT_TEXT)
     local textW, textH = surface.GetTextSize(name)
+    local textX = x + ((w - textW) / 2)
+    local textY = y + h - util.ScreenScaleH(TEXT_BOTTOM_OFFSET) - (textH / 2)
+    if selected then
+        surface.SetFont(FONT_TEXT_GLOW)
+        DrawGlowText(name, textX, textY, col, TEXT_ALPHA * alpha, blur)
+        surface.SetFont(FONT_TEXT)
+    end
+
     surface.SetTextColor(col.r, col.g, col.b, TEXT_ALPHA * alpha)
-    surface.SetTextPos(x + ((w - textW) / 2), y + h - util.ScreenScaleH(TEXT_BOTTOM_OFFSET) - (textH / 2))
+    surface.SetTextPos(textX, textY)
     surface.DrawText(name)
 end
 
@@ -328,6 +385,7 @@ function GM:DrawWeaponSelectionMenu()
     local width = ((MAX_WEAPON_SLOTS - 1) * (smallBox + gap)) + largeWide
     local x = (ScrW() - width) / 2
     local activeSlot = selected:GetSlot()
+    local blur = GetGlowBlur()
 
     local slots = {}
     for _, wep in ipairs(GetSortedWeapons(ply)) do
@@ -343,7 +401,7 @@ function GM:DrawWeaponSelectionMenu()
             for i, wep in ipairs(slotWeapons) do
                 local isSelected = wep == selected
                 local tall = isSelected and largeTall or unselectedTall
-                DrawWeaponBox(ply, wep, isSelected, x, y, largeWide, tall, alpha, i == 1 and slot + 1 or nil, textColor, bgColor)
+                DrawWeaponBox(ply, wep, isSelected, x, y, largeWide, tall, alpha, i == 1 and slot + 1 or nil, textColor, bgColor, blur)
                 y = y + tall + gap
             end
 
