@@ -151,6 +151,71 @@ function GM:GetNPCSpawningScale()
     return data.NPCSpawningScale
 end
 
+local lambda_simulate_high_playercount = GetConVar("lambda_simulate_high_playercount") or CreateConVar("lambda_simulate_high_playercount", "0", FCVAR_REPLICATED, "Simulate a high player count for NPC maker scaling")
+local SIMULATED_PLAYER_COUNT = 35
+local SOFT_CAP_PLAYERS = 24
+local SOFT_CAP_MULT = 6.0
+local TAIL_BASE = 1.0
+
+function GM:GetScalingPlayerCount()
+    if lambda_simulate_high_playercount:GetBool() then
+        return SIMULATED_PLAYER_COUNT
+    end
+    return player.GetCount()
+end
+
+function GM:GetNPCScaleMultiplier(tightness)
+    tightness = tightness or 1.0
+    local pc = math.max(self:GetScalingPlayerCount(), 1)
+    local soft = math.min(pc, SOFT_CAP_PLAYERS)
+    local tail = math.max(pc - SOFT_CAP_PLAYERS, 0)
+    local targetMult = 1 + (SOFT_CAP_MULT - 1) * tightness
+    local linear = 1 + (soft - 1) * ((targetMult - 1) / (SOFT_CAP_PLAYERS - 1))
+    local extra = math.sqrt(tail) * TAIL_BASE * tightness
+    return linear + extra
+end
+
+if SERVER then
+    LAMBDA_BOSS_HIT_BASE = LAMBDA_BOSS_HIT_BASE or {}
+
+    function GM:GetBossDamageScale()
+        return 1 / self:GetNPCScaleMultiplier(self:GetNPCSpawningScale())
+    end
+
+    function GM:ScaleBossDamage(npc, dmginfo)
+        local bosses = self:GetGameTypeData("BossNPCClasses")
+        if bosses == nil then return end
+        local boss = bosses[npc:GetClass()]
+        if boss == nil or boss.DamageType == nil then return end
+        if boss.DamageType ~= 0 and dmginfo:IsDamageType(boss.DamageType) == false then return end
+        dmginfo:ScaleDamage(self:GetBossDamageScale())
+    end
+
+    function GM:UpdateBossDurability()
+        local multiplier = self:GetNPCScaleMultiplier(self:GetNPCSpawningScale())
+        if LAMBDA_BOSS_HIT_MULTIPLIER == multiplier then return end
+        LAMBDA_BOSS_HIT_MULTIPLIER = multiplier
+        local bosses = self:GetGameTypeData("BossNPCClasses")
+        if bosses == nil then return end
+        for _, boss in pairs(bosses) do
+            for _, name in ipairs(boss.HitConVars or {}) do
+                local cvar = GetConVar(name)
+                if cvar == nil then continue end
+                local base = LAMBDA_BOSS_HIT_BASE[name]
+                if base == nil then
+                    base = cvar:GetFloat()
+                    LAMBDA_BOSS_HIT_BASE[name] = base
+                end
+
+                local value = math.ceil(base * multiplier)
+                if cvar:GetInt() ~= value then
+                    RunConsoleCommand(name, tostring(value))
+                end
+            end
+        end
+    end
+end
+
 function GM:AdjustDifficulty()
     if player.GetCount() == 0 then return end -- calling game.SetSkilLLevel can crash if gamesrules is nullptr, so we just use it once players are around.
     local difficulty = self:GetDifficulty()
@@ -161,6 +226,7 @@ function GM:AdjustDifficulty()
 
     if SERVER then
         game.SetSkillLevel(data.Skill)
+        self:UpdateBossDurability()
         for k, v in pairs(self.EnemyNPCs or {}) do
             if IsValid(v) then
                 self:AdjustNPCDifficulty(v, data)
