@@ -1,7 +1,9 @@
-local Color_Icon = Color(230, 230, 230, 130)
+local Icon_Color = Color(230, 230, 230, 170)
 local NPC_Color = Color(250, 50, 50, 255)
 local times_color = Color(255, 255, 255, 255)
 local font = "LambdaKillFont"
+local i_font = "LambdaKillIconFont"
+local scale = 0.5
 local math_Clamp = math.Clamp
 
 local function CreateFonts()
@@ -13,7 +15,7 @@ local function CreateFonts()
         additive = false
     })
 
-    surface.CreateFont("LambdaKillico", {
+    surface.CreateFont(i_font, {
         font = "HL2MP",
         size = util.ScreenScaleH(22),
         weight = 100,
@@ -21,39 +23,46 @@ local function CreateFonts()
         additive = false
     })
 
-    killicon.AddFont("weapon_smg1", "LambdaKillico", "/", Color_Icon)
-    killicon.AddFont("weapon_smg1", "LambdaKillico", "/", Color_Icon)
-    killicon.AddFont("weapon_357", "LambdaKillico", ".", Color_Icon)
-    killicon.AddFont("weapon_ar2", "LambdaKillico", "2", Color_Icon)
-    killicon.AddFont("crossbow_bolt", "LambdaKillico", "1", Color_Icon)
-    killicon.AddFont("weapon_shotgun", "LambdaKillico", "0", Color_Icon)
-    killicon.AddFont("rpg_missile", "LambdaKillico", "3", Color_Icon)
-    killicon.AddFont("npc_grenade_frag", "LambdaKillico", "4", Color_Icon)
-    killicon.AddFont("weapon_pistol", "LambdaKillico", "-", Color_Icon)
-    killicon.AddFont("prop_combine_ball", "LambdaKillico", "8", Color_Icon)
-    killicon.AddFont("grenade_ar2", "LambdaKillico", "7", Color_Icon)
-    killicon.AddFont("weapon_stunstick", "LambdaKillico", "!", Color_Icon)
-    killicon.AddFont("npc_satchel", "LambdaKillico", "*", Color_Icon)
-    killicon.AddFont("npc_tripmine", "LambdaKillico", "*", Color_Icon)
-    killicon.AddFont("weapon_crowbar", "LambdaKillico", "6", Color_Icon)
-    killicon.AddFont("weapon_physcannon", "LambdaKillico", ",", Color_Icon)
-    killicon.Add("prop_physics", "killicons/func_physbox_killicon", Color_Icon)
-    killicon.Add("func_physbox", "killicons/func_physbox_killicon", Color_Icon)
-    killicon.Add("func_physbox_multiplayer", "killicons/func_physbox_killicon", Color_Icon)
-    killicon.Add("env_fire", "killicons/env_fire_killicon", Color_Icon)
-    killicon.Add("entityflame", "killicons/env_fire_killicon", Color_Icon)
-    killicon.Add("env_explosion", "killicons/env_explosion_killicon", Color_Icon)
-    killicon.Add("env_physexplosion", "killicons/env_explosion_killicon", Color_Icon)
-    killicon.Add("point_hurt", "killicons/point_hurt_killicon", Color_Icon)
-    killicon.Add("trigger_hurt", "killicons/point_hurt_killicon", Color_Icon)
-    killicon.Add("radiation", "killicons/radiation_killicon", Color_Icon)
-    killicon.Add("func_door", "killicons/func_door_killicon", Color_Icon)
-    killicon.Add("func_door_rotating", "killicons/func_door_killicon", Color_Icon)
-    killicon.Add("prop_door_rotating", "killicons/func_door_killicon", Color_Icon)
-    killicon.Add("npc_barnacle", "killicons/npc_barnacle_killicon", Color_Icon)
-    killicon.Add("npc_manhack", "killicons/npc_manhack_killicon", Color_Icon)
-    killicon.Add("fall", "killicons/worldspawn_killicon", Color_Icon)
-    killicon.Add("combine_mine", "killicons/combine_mine_killicon", Color_Icon)
+    killicon.AddFont("weapon_smg1", i_font, "/", Icon_Color, scale)
+    killicon.AddFont("weapon_357", i_font, ".", Icon_Color, scale)
+    killicon.AddFont("weapon_ar2", i_font, "2", Icon_Color, scale)
+    killicon.AddFont("crossbow_bolt", i_font, "1", Icon_Color, scale)
+    killicon.AddFont("weapon_shotgun", i_font, "0", Icon_Color, scale)
+    killicon.AddFont("rpg_missile", i_font, "3", Icon_Color, scale - 0.2)
+    killicon.AddFont("npc_grenade_frag", i_font, "4", Icon_Color, scale)
+    killicon.AddFont("weapon_pistol", i_font, "-", Icon_Color, scale)
+    killicon.AddFont("prop_combine_ball", i_font, "8", Icon_Color, scale)
+    killicon.AddFont("grenade_ar2", i_font, "7", Icon_Color, scale)
+    killicon.AddFont("weapon_stunstick", i_font, "!", Icon_Color, scale)
+    killicon.AddFont("npc_satchel", i_font, "*", Icon_Color, scale)
+    killicon.AddFont("npc_tripmine", i_font, "*", Icon_Color, scale)
+    killicon.AddFont("weapon_crowbar", i_font, "6", Icon_Color, scale)
+    killicon.AddFont("weapon_physcannon", i_font, ",", Icon_Color, scale)
+    killicon.Add("weapon_striderbuster", "killicons/weapon_striderbuster_killicon", Icon_Color)
+    killicon.Add("weapon_alyxgun", "killicons/weapon_alyxgun_killicon", Icon_Color)
+    killicon.Add("prop_vehicle_jeep", "killicons/prop_vehicle_killicon", Icon_Color)
+    killicon.AddAlias("prop_vehicle_airboat", "prop_vehicle_jeep")
+    killicon.AddFont("prop_ragdoll", i_font, "9", Icon_Color, scale)
+    killicon.Add("prop_physics", "killicons/func_physbox_killicon", Icon_Color)
+    killicon.Add("func_physbox", "killicons/func_physbox_killicon", Icon_Color)
+    killicon.Add("func_physbox_multiplayer", "killicons/func_physbox_killicon", Icon_Color)
+    killicon.Add("env_fire", "killicons/env_fire_killicon", Icon_Color)
+    killicon.Add("entityflame", "killicons/env_fire_killicon", Icon_Color)
+    killicon.Add("env_explosion", "killicons/env_explosion_killicon", Icon_Color)
+    killicon.Add("env_physexplosion", "killicons/env_explosion_killicon", Icon_Color)
+    killicon.Add("point_hurt", "killicons/point_hurt_killicon", Icon_Color)
+    killicon.Add("trigger_hurt", "killicons/point_hurt_killicon", Icon_Color)
+    killicon.Add("radiation", "killicons/radiation_killicon", Icon_Color)
+    killicon.Add("func_door", "killicons/func_door_killicon", Icon_Color)
+    killicon.Add("func_door_rotating", "killicons/func_door_killicon", Icon_Color)
+    killicon.Add("prop_door_rotating", "killicons/func_door_killicon", Icon_Color)
+    killicon.Add("npc_barnacle", "killicons/npc_barnacle_killicon", Icon_Color)
+    killicon.Add("npc_manhack", "killicons/npc_manhack_killicon", Icon_Color)
+    killicon.Add("fall", "killicons/worldspawn_killicon", Icon_Color)
+    killicon.Add("combine_mine", "killicons/combine_mine_killicon", Icon_Color)
+    killicon.Add("default", "HUD/killicons/default", Icon_Color)
+    killicon.Add("default", "HUD/killicons/default", Icon_Color)
+    killicon.AddAlias("suicide", "default")
 end
 
 local DeathsData = {
@@ -139,6 +148,10 @@ function GM:AddDeathNoticeFromData(data)
         if bit.band(dmgType, DMG_BLAST) ~= 0 and WEAPON_TYPES[inflictor.class] ~= true then
             death.icon = "env_explosion"
         end
+
+        if bit.band(dmgType, bit.bor(DMG_PHYSGUN, DMG_REMOVENORAGDOLL)) ~= 0 then
+            death.icon = "weapon_physcannon"
+        end
     end
 
     -- Attacker processing
@@ -154,6 +167,12 @@ function GM:AddDeathNoticeFromData(data)
             death.left = nil
         elseif attacker.class == "combine_mine" then
             death.icon = "combine_mine"
+        end
+
+        if attacker.class == "prop_vehicle_jeep" or attacker.class == "prop_vehicle_airboat" then
+            local vehicle = Entity(attacker.entIndex)
+            local driver = IsValid(vehicle) and vehicle:IsVehicle() and vehicle:GetDriver() or NULL
+            death.left = IsValid(driver) and driver:Name() or nil
         end
     end
 
@@ -296,7 +315,8 @@ local function DrawDeathEntry(bounds, y, data, margin, remaining)
     end
 
     x = x - killiconHalf - killiconOffset
-    killicon.Render(x - killiconHalf, y, data.icon, alpha)
+    local iconY = y + (draw.GetFontHeight(font) - data.killiconH) / 2
+    killicon.Render(x - killiconHalf, iconY, data.icon, alpha)
     x = x - killiconHalf - killiconOffset
     x = x - margin
 
