@@ -1,0 +1,49 @@
+"VertexLitGeneric"
+{
+	"$baseTexture" "models\weapons\v_physcannon_new_super\plycolor\v_superphyscannon_crystal_d"
+	"$bumpmap" "models\weapons\v_physcannon_new\v_physcannon_crystal_n"
+
+	// "$detail" "models\weapons\v_physcannon_new_super\v_superphyscannon_crystal_i"
+	// "$detailscale" "1"
+	// "$detailblendfactor" "0.5"
+	// "$detailblendmode" "5"
+	
+	"$model" "1"
+	"$translucent" "1"
+	
+	"$phong"					"1"
+	"$phongexponent"			"50"
+	"$phongboost"				"1"
+	"$phongfresnelranges"		"[2 4 6]"
+	"$phongtint"				"[.2 1 2]"
+	
+	"$envmap"					"env_cubemap"
+	"$normalmapalphaenvmapmask"	"1"
+	"$envmaptint"				"[.2 1 2]"
+
+	// HACK HACK HACK !!!
+	// Since $detailtint doesn't do shit we setup emissive blend instead
+	// And it fucking works - Yurie
+	$emissiveBlendEnabled		"1"
+	$emissiveBlendTexture		"color/white"
+	$emissiveBlendBaseTexture	"models/weapons/v_physcannon_new_super/plycolor/v_superphyscannon_crystal_i"
+	$emissiveBlendFlowTexture	"color/white"
+	$emissiveBlendStrength		"0.5"
+	$emissiveBlendScrollVector	"[0 0]"
+	$emissiveBlendTint			"[1 1 1]"
+
+	Proxies
+	{
+		LambdaPhyscannonColor
+		{
+			resultVar	$color2
+		}
+
+		// Lua proxies can only have one instance per material so we just copy the value instead - Yurie
+		Equals
+		{
+			srcVar1	$color2
+			resultVar	$emissiveBlendTint
+		}
+	}
+}

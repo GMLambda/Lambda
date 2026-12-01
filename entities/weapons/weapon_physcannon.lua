@@ -44,8 +44,8 @@ SWEP.Weight = 10
 SWEP.AutoSwitchTo = false
 SWEP.AutoSwitchFrom = false
 SWEP.UseHands = true
-SWEP.ViewModel = "models/weapons/c_superphyscannon.mdl"
-SWEP.WorldModel = "models/weapons/w_Physics.mdl"
+SWEP.ViewModel = "models/lambda/weapons/c_superphyscannon.mdl"
+SWEP.WorldModel = "models/lambda/weapons/w_physics.mdl"
 SWEP.WepSelectFont = "WeaponIconsSelected"
 SWEP.WepSelectLetter = "m"
 SWEP.IconFont = "WeaponIconsSelected"
@@ -85,6 +85,25 @@ if CLIENT then
             additive = true
         }
     )
+
+    matproxy.Add({
+        name = "LambdaPhyscannonColor",
+        init = function(self, mat, values)
+            self.ResultTo = values.resultvar
+        end,
+        bind = function(self, mat, ent)
+            if not IsValid(ent) then return end
+            local owner = ent:GetOwner()
+            if IsValid(owner) and owner:IsPlayer() then
+                local col = owner:GetWeaponColor()
+                if not isvector(col) then return end
+                local mul = (1 + math.sin(CurTime() * 5)) * 0.5
+                mat:SetVector(self.ResultTo, col + col * mul)
+            elseif ent.GetLastWeaponColor ~= nil then
+                mat:SetVector(self.ResultTo, ent:GetLastWeaponColor())
+            end
+        end
+    })
 end
 
 --
@@ -184,9 +203,13 @@ local FX_ZAP_SOUNDS = {
 }
 
 local GAUGE_BONE_NAME = "square"
-local VM_MODEL_NORMAL = "models/weapons/c_physcannon.mdl"
-local VM_MODEL_MEGA = "models/weapons/c_superphyscannon.mdl"
-local VM_SHEET_MEGA = "models/weapons/v_physcannon/v_superphyscannon_sheet"
+local VM_MODEL_NORMAL = "models/lambda/weapons/c_physcannon.mdl"
+local VM_MODEL_MEGA = "models/lambda/weapons/c_superphyscannon.mdl"
+local VM_SHEET_MEGA = {
+    [0] = Material("models/weapons/v_physcannon_new_super/v_physcannon_body"),
+    [1] = Material("models/weapons/v_physcannon_new_super/v_physcannon_copper"),
+    [3] = Material("models/weapons/v_physcannon_new_super/v_physcannon_crystal")
+}
 --
 -- States
 local ELEMENT_STATE_NONE = -1
@@ -1888,17 +1911,6 @@ function SWEP:Holster(ent)
     self:StopSounds()
     self:StopEffects()
     self:CloseElements()
-    if CLIENT then
-        local owner = self:GetOwner()
-        if IsValid(owner) == true then
-            local vm = owner:GetViewModel()
-            if IsValid(vm) == true then
-                vm:SetSubMaterial(0)
-            end
-        end
-
-        self.VMSheetApplied = nil
-    end
 
     return true
 end
@@ -1914,7 +1926,6 @@ function SWEP:Startup()
 
     if CLIENT then
         self.GaugeBone = nil
-        self.VMSheetApplied = nil
         self:StartEffects()
         self:UpdateEffects()
     end
@@ -2559,12 +2570,10 @@ function SWEP:PreDrawViewModel(vm)
     if string.lower(vm:GetModel()) ~= wantedModel then
         vm:SetWeaponModel(wantedModel, self)
         self.GaugeBone = nil
-        self.VMSheetApplied = nil
     end
 
-    if self.VMSheetApplied ~= true then
-        self.VMSheetApplied = true
-        vm:SetSubMaterial(0, VM_SHEET_MEGA)
+    for index, mat in pairs(VM_SHEET_MEGA) do
+        render.MaterialOverrideByIndex(index, mat)
     end
 
     local boneIdx = self.GaugeBone
@@ -2582,6 +2591,10 @@ function SWEP:PreDrawViewModel(vm)
 end
 
 function SWEP:ViewModelDrawn(vm)
+    for index in pairs(VM_SHEET_MEGA) do
+        render.MaterialOverrideByIndex(index, nil)
+    end
+
     self:FrameUpdate()
     self:DrawEffects(vm)
 end
