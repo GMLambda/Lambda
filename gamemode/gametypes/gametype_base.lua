@@ -386,7 +386,7 @@ function GAMETYPE:InitSettings()
         NiceName = "#GM_FRIENDLYFIRE",
         Description = "#GM_FRIENDLYFIRE_DESC",
         Type = "bool",
-        Default = false,
+        Default = true,
         Flags = bit.bor(0, FCVAR_ARCHIVE, FCVAR_NOTIFY, FCVAR_REPLICATED)
     })
 
