@@ -7,6 +7,7 @@ GAMETYPE.PlayerSpawnClass = "info_player_start"
 GAMETYPE.UsingCheckpoints = true
 GAMETYPE.MapList = {}
 GAMETYPE.ClassesEnemyNPC = {}
+GAMETYPE.BossNPCClasses = {}
 GAMETYPE.ImportantPlayerNPCNames = {}
 GAMETYPE.ImportantPlayerNPCClasses = {}
 GAMETYPE.PlayerTiming = false

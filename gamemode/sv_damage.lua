@@ -86,6 +86,8 @@ function GM:EntityTakeDamage(target, dmginfo)
             dmginfo:ScaleDamage(1 / self:GetNPCScaleMultiplier(self:GetNPCSpawningScale()))
         end
 
+        self:ScaleBossDamage(target, dmginfo)
+
         if dmginfo:IsDamageType(DMG_CLUB) or dmginfo:IsDamageType(DMG_SLASH) then
             -- BUG: https://github.com/Facepunch/garrysmod-issues/issues/3704
             -- Only trace attacks will call scale.
