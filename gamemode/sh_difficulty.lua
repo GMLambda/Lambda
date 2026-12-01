@@ -175,6 +175,47 @@ function GM:GetNPCScaleMultiplier(tightness)
     return linear + extra
 end
 
+if SERVER then
+    LAMBDA_BOSS_HIT_BASE = LAMBDA_BOSS_HIT_BASE or {}
+
+    function GM:GetBossDamageScale()
+        return 1 / self:GetNPCScaleMultiplier(self:GetNPCSpawningScale())
+    end
+
+    function GM:ScaleBossDamage(npc, dmginfo)
+        local bosses = self:GetGameTypeData("BossNPCClasses")
+        if bosses == nil then return end
+        local boss = bosses[npc:GetClass()]
+        if boss == nil or boss.DamageType == nil then return end
+        if boss.DamageType ~= 0 and dmginfo:IsDamageType(boss.DamageType) == false then return end
+        dmginfo:ScaleDamage(self:GetBossDamageScale())
+    end
+
+    function GM:UpdateBossDurability()
+        local multiplier = self:GetNPCScaleMultiplier(self:GetNPCSpawningScale())
+        if LAMBDA_BOSS_HIT_MULTIPLIER == multiplier then return end
+        LAMBDA_BOSS_HIT_MULTIPLIER = multiplier
+        local bosses = self:GetGameTypeData("BossNPCClasses")
+        if bosses == nil then return end
+        for _, boss in pairs(bosses) do
+            for _, name in ipairs(boss.HitConVars or {}) do
+                local cvar = GetConVar(name)
+                if cvar == nil then continue end
+                local base = LAMBDA_BOSS_HIT_BASE[name]
+                if base == nil then
+                    base = cvar:GetFloat()
+                    LAMBDA_BOSS_HIT_BASE[name] = base
+                end
+
+                local value = math.ceil(base * multiplier)
+                if cvar:GetInt() ~= value then
+                    RunConsoleCommand(name, tostring(value))
+                end
+            end
+        end
+    end
+end
+
 function GM:AdjustDifficulty()
     if player.GetCount() == 0 then return end -- calling game.SetSkilLLevel can crash if gamesrules is nullptr, so we just use it once players are around.
     local difficulty = self:GetDifficulty()
@@ -185,6 +226,7 @@ function GM:AdjustDifficulty()
 
     if SERVER then
         game.SetSkillLevel(data.Skill)
+        self:UpdateBossDurability()
         for k, v in pairs(self.EnemyNPCs or {}) do
             if IsValid(v) then
                 self:AdjustNPCDifficulty(v, data)
