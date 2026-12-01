@@ -10,83 +10,221 @@
 	{
 		1
 		{
-			"name"		"lambda_player_god"
-			"text"		"Godmode"
-			"help"		"Enables Godmode"
-			"type"		"CheckBox"
-			"default"	"0"
+			"name"		"lambda_gametype"
+			"text"		"lambda_setting_gametype"
+			"help"		"Controls the behavior of the game"
+			"type"		"choice"
+			"default"	"auto"
+			"singleplayer"	"1"
+			"choices"
+			{
+				"0"	{ value "auto" text "lambda_setting_gametype_auto" }
+				"1"	{ value "hl2" text "lambda_setting_gametype_hl2" }
+				"2"	{ value "hl2ep1" text "lambda_setting_gametype_hl2ep1" }
+				"3"	{ value "hl2ep2" text "lambda_setting_gametype_hl2ep2" }
+				"4"	{ value "hl1s" text "lambda_setting_gametype_hl1s" }
+				"5"	{ value "hl2dm" text "lambda_setting_gametype_hl2dm" }
+			}
 		}
 
 		2
 		{
-			"name"		"lambda_playercollision"
-			"text"		"Player collision"
-			"help"		"Disables or enables player collision"
-			"type"		"CheckBox"
-			"default"	"1"
+			"name"		"lambda_difficulty"
+			"text"		"lambda_setting_difficulty"
+			"help"		"Set the gametype difficulty"
+			"type"		"choice"
+			"default"	"2"
+			"singleplayer"	"1"
+			"choices"
+			{
+				"0"	{ value "0" text "lambda_setting_difficulty_0" }
+				"1"	{ value "1" text "lambda_setting_difficulty_1" }
+				"2"	{ value "2" text "lambda_setting_difficulty_2" }
+				"3"	{ value "3" text "lambda_setting_difficulty_3" }
+				"4"	{ value "4" text "lambda_setting_difficulty_4" }
+				"5"	{ value "5" text "lambda_setting_difficulty_5" }
+			}
 		}
-		
+
 		3
 		{
-			"name"		"lambda_friendlyfire"
-			"text"		"Friendly fire"
-			"help"		"Disables or enables friendly fire"
-			"type"		"CheckBox"
-			"default"	"1"
+			"name"		"lambda_movement_style"
+			"text"		"lambda_setting_movement_style"
+			"help"		"Half-Life 2 tucks the legs when jumping to reach higher ledges and uses its lower jump height"
+			"type"		"choice"
+			"default"	"0"
+			"singleplayer"	"1"
+			"choices"
+			{
+				"0"	{ value "0" text "lambda_setting_movement_style_0" }
+				"1"	{ value "1" text "lambda_setting_movement_style_1" }
+			}
 		}
 
 		4
 		{
-			"name"		"lambda_max_respawn_timeout"
-			"text"		"Respawn time"
-			"help"		"How long does it take to respawn(in seconds)"
-			"type"		"Numeric"
-			"default"	"20"
+			"name"		"lambda_abh"
+			"text"		"lambda_setting_abh"
+			"help"		"Enable ABH, widely used by speedrunners to achieve insane speed"
+			"type"		"CheckBox"
+			"default"	"0"
+			"singleplayer"	"1"
 		}
 
 		5
 		{
-			"name"		"lambda_max_restart_timeout"
-			"text"		"Restart time"
-			"help"		"How long does it take for the round to restart(in seconds)"
-			"type"		"Numeric"
-			"default"	"20"
+			"name"		"lambda_friendlyfire"
+			"text"		"lambda_setting_friendlyfire"
+			"help"		"Enable damage to other players"
+			"type"		"CheckBox"
+			"default"	"1"
+			"singleplayer"	"1"
 		}
 
 		6
 		{
-			"name"		"lambda_map_change_timeout"
-			"text"		"Mapchange time"
-			"help"		"How long does it take to start a round after mapchange(in seconds)"
-			"type"		"Numeric"
-			"default"	"60"
+			"name"		"lambda_playercollision"
+			"text"		"lambda_setting_playercollision"
+			"help"		"Players can collide with other players"
+			"type"		"CheckBox"
+			"default"	"1"
+			"singleplayer"	"1"
 		}
 
 		7
 		{
-			"name"		"lambda_connect_timeout"
-			"text"		"Connect timeout"
-			"help"		"How long before the connection is timedout(in seconds)"
-			"type"		"Numeric"
-			"default"	"120"
+			"name"		"lambda_vehiclecollision"
+			"text"		"lambda_setting_vehiclecollision"
+			"help"		"Vehicles collide with other vehicles"
+			"type"		"CheckBox"
+			"default"	"1"
+			"singleplayer"	"1"
 		}
 
 		8
 		{
-			"name"		"lambda_checkpoint_timeout"
-			"text"		"Checkpoint timeout"
-			"help"		"How long before people are moved to current waiting checkpoint (0 is disabled)"
-			"type"		"Numeric"
-			"default"	"60"
+			"name"		"lambda_allow_npcdmg"
+			"text"		"lambda_setting_allow_npcdmg"
+			"help"		"Allows friendly NPC to take damage"
+			"type"		"CheckBox"
+			"default"	"1"
+			"singleplayer"	"1"
 		}
-		
+
 		9
 		{
-			"name"		"lambda_gametype"
-			"text"		"Gametype"
-			"help"		"Controls the behavior of the game"
-			"type"		"Text"
-			"default"	"auto"
+			"name"		"lambda_player_tracker"
+			"text"		"lambda_setting_player_tracker"
+			"help"		"Allows seeing players through walls"
+			"type"		"CheckBox"
+			"default"	"1"
+			"singleplayer"	"1"
+		}
+
+		10
+		{
+			"name"		"lambda_dynamic_checkpoints"
+			"text"		"lambda_setting_dynamic_checkpoints"
+			"help"		"Enable dynamic checkpoints"
+			"type"		"CheckBox"
+			"default"	"0"
+			"singleplayer"	"1"
+		}
+
+		11
+		{
+			"name"		"lambda_checkpoint_respawn"
+			"text"		"lambda_setting_checkpoint_respawn"
+			"help"		"Players have to wait for checkpoints in order to respawn"
+			"type"		"CheckBox"
+			"default"	"0"
+			"singleplayer"	"1"
+		}
+
+		12
+		{
+			"name"		"lambda_allow_auto_jump"
+			"text"		"lambda_setting_allow_auto_jump"
+			"help"		"Allow players to use the auto jump feature"
+			"type"		"CheckBox"
+			"default"	"0"
+			"singleplayer"	"1"
+		}
+
+		13
+		{
+			"name"		"lambda_weapondropmode"
+			"text"		"lambda_setting_weapondropmode"
+			"help"		"Change what players drop on death"
+			"type"		"choice"
+			"default"	"1"
+			"singleplayer"	"1"
+			"choices"
+			{
+				"0"	{ value "0" text "lambda_setting_weapondropmode_0" }
+				"1"	{ value "1" text "lambda_setting_weapondropmode_1" }
+				"2"	{ value "2" text "lambda_setting_weapondropmode_2" }
+			}
+		}
+
+		14
+		{
+			"name"		"lambda_friendly_antlion_collision"
+			"text"		"lambda_setting_friendly_antlion_collision"
+			"help"		"Enable/disable colliding with friendly antlions"
+			"type"		"CheckBox"
+			"default"	"0"
+			"singleplayer"	"1"
+		}
+
+		15
+		{
+			"name"		"lambda_player_speech"
+			"text"		"lambda_setting_player_speech"
+			"help"		"Enable/disable players speaking based on performance"
+			"type"		"CheckBox"
+			"default"	"1"
+			"singleplayer"	"1"
+		}
+
+		16
+		{
+			"name"		"lambda_player_damage_speech"
+			"text"		"lambda_setting_player_damage_speech"
+			"help"		"Enable/disable players speaking based on recieved damage"
+			"type"		"CheckBox"
+			"default"	"1"
+			"singleplayer"	"1"
+		}
+
+		17
+		{
+			"name"		"lambda_max_respawn_timeout"
+			"text"		"lambda_setting_max_respawn_timeout"
+			"help"		"Set players respawn time"
+			"type"		"Numeric"
+			"default"	"20"
+			"singleplayer"	"1"
+		}
+
+		18
+		{
+			"name"		"lambda_dm_timelimit"
+			"text"		"lambda_setting_dm_timelimit"
+			"help"		"Set how long the round lasts"
+			"type"		"Numeric"
+			"default"	"10"
+			"singleplayer"	"1"
+		}
+
+		19
+		{
+			"name"		"lambda_dm_teamonly"
+			"text"		"lambda_setting_dm_teamonly"
+			"help"		"Switch between DM or TDM"
+			"type"		"CheckBox"
+			"default"	"0"
+			"singleplayer"	"1"
 		}
 	}
 }
