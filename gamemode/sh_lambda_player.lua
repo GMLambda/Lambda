@@ -115,6 +115,7 @@ if SERVER then
         self:RemovePlayerFromRespawnQueue(ply)
         if ply.LambdaPlayerData == nil then DbgPrint("Disconnected without LambdaPlayerData assigned, bug?") end
         if IsValid(ply.TrackerEntity) then ply.TrackerEntity:Remove() end
+        util.RunNextFrame(function() self:UpdateBossDurability() end)
         return BaseClass.PlayerDisconnected(self, ply)
     end
 
