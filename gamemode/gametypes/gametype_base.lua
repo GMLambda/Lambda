@@ -534,6 +534,22 @@ function GAMETYPE:InitSettings()
         Flags = bit.bor(0, FCVAR_ARCHIVE, FCVAR_NOTIFY, FCVAR_REPLICATED)
     })
 
+    GAMEMODE:AddSetting("movement_style", {
+        Category = "SERVER",
+        NiceName = "#GM_MOVEMENTSTYLE",
+        Description = "#GM_MOVEMENTSTYLE_DESC",
+        Type = "int",
+        Default = 0,
+        Flags = bit.bor(0, FCVAR_ARCHIVE, FCVAR_NOTIFY, FCVAR_REPLICATED),
+        Extra = {
+            Type = "combo",
+            Choices = {
+                [0] = "#GM_MOVEMENTSTYLE_HL2",
+                [1] = "#GM_MOVEMENTSTYLE_GMOD"
+            }
+        }
+    })
+
     GAMEMODE:AddSetting("changelevel_delay", {
         Category = "SERVER",
         NiceName = "#GM_CHANGELVLDELAY",
