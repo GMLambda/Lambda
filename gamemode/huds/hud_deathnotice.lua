@@ -169,8 +169,10 @@ function GM:AddDeathNoticeFromData(data)
             death.icon = "combine_mine"
         end
 
-        if attacker.class == "prop_vehicle_jeep" or "prop_vehicle_airboat" then
-            death.left = Entity(attacker.entIndex):GetDriver():Name() or nil
+        if attacker.class == "prop_vehicle_jeep" or attacker.class == "prop_vehicle_airboat" then
+            local vehicle = Entity(attacker.entIndex)
+            local driver = IsValid(vehicle) and vehicle:IsVehicle() and vehicle:GetDriver() or NULL
+            death.left = IsValid(driver) and driver:Name() or nil
         end
     end
 
