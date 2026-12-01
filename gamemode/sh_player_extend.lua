@@ -283,6 +283,12 @@ function PLAYER_META:UsingSuitDevice(device)
     return bit_band(self.SuitDevices, device) ~= 0
 end
 
+function PLAYER_META:IsHeadUnderwater()
+    local eyePos = self:EyePos()
+    local contents = util.PointContents(eyePos)
+    return bit_band( contents, CONTENTS_WATER ) ~= 0
+end
+
 function PLAYER_META:GetFlexIndexByName(name)
     self.LastModelName = self.LastModelName or ""
     self.FlexIndexCache = self.FlexIndexCache or {}
