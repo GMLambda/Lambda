@@ -243,20 +243,6 @@ function GM:EntityFireBullets(ent, data)
                         data.IgnoreEntity = target -- We can only ignore 1 player max.
                     end
                 end
-
-                local primaryAmmo = ent:GetAmmoCount(wep:GetPrimaryAmmoType())
-                local secondaryAmmo = ent:GetAmmoCount(wep:GetSecondaryAmmoType())
-                local clip1 = wep:Clip1()
-                local clip2 = wep:Clip2()
-
-                -- Treat as empty.
-                if clip2 == -1 then
-                    clip2 = 0
-                end
-
-                if primaryAmmo == 0 and secondaryAmmo == 0 and clip1 == 0 and clip2 == 0 and IsFirstTimePredicted() then
-                    self:OnPlayerAmmoDepleted(ent, wep)
-                end
             end
 
             local spread = data.Spread
