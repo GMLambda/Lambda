@@ -38,6 +38,10 @@ local function CreateFonts()
     killicon.AddFont("npc_tripmine", i_font, "*", Icon_Color, scale)
     killicon.AddFont("weapon_crowbar", i_font, "6", Icon_Color, scale)
     killicon.AddFont("weapon_physcannon", i_font, ",", Icon_Color, scale)
+    killicon.Add("weapon_striderbuster", "killicons/weapon_striderbuster_killicon", Icon_Color)
+    killicon.Add("weapon_alyxgun", "killicons/weapon_alyxgun_killicon", Icon_Color)
+    killicon.Add("prop_vehicle_jeep", "killicons/prop_vehicle_killicon", Icon_Color)
+    killicon.AddAlias("prop_vehicle_airboat", "prop_vehicle_jeep")
     killicon.AddFont("prop_ragdoll", i_font, "9", Icon_Color, scale)
     killicon.Add("prop_physics", "killicons/func_physbox_killicon", Icon_Color)
     killicon.Add("func_physbox", "killicons/func_physbox_killicon", Icon_Color)
@@ -56,6 +60,7 @@ local function CreateFonts()
     killicon.Add("npc_manhack", "killicons/npc_manhack_killicon", Icon_Color)
     killicon.Add("fall", "killicons/worldspawn_killicon", Icon_Color)
     killicon.Add("combine_mine", "killicons/combine_mine_killicon", Icon_Color)
+    killicon.Add("default", "HUD/killicons/default", Icon_Color)
     killicon.Add("default", "HUD/killicons/default", Icon_Color)
     killicon.AddAlias("suicide", "default")
 end
@@ -163,6 +168,10 @@ function GM:AddDeathNoticeFromData(data)
         elseif attacker.class == "combine_mine" then
             death.icon = "combine_mine"
         end
+
+        if attacker.class == "prop_vehicle_jeep" or "prop_vehicle_airboat" then
+            death.left = Entity(attacker.entIndex):GetDriver():Name() or nil
+        end
     end
 
     -- Victim processing
@@ -217,7 +226,7 @@ function GM:AddDeathNoticeFromData(data)
 
     hook.Run("AddDeathNotice", death.left, data.attacker and data.attacker.team or 2, death.icon, death.right, data.victim and data.victim.team or 2)
     lastProceedData = nil
-    PrintTable(inflictor)
+
     --ProcessDeathNotice(death, color1, color2)
 end
 
