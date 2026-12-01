@@ -8,6 +8,7 @@
 - Improved: Enemy scaling is now based on the difficulty setting.
 - Improved: Rebalance enemy spawn scaling.
 - Improved: Player speech menu is now a radial menu with categories, selected by mouse direction.
+- Improved: Weapon selection HUD with scaled weapon icons and a glow effect when changing the selection.
 - Added: Setting to disable vehicle collisions.
 - Fixed: Bad lightning by forcing r_radiosity convar to 4.
 - Fixed: Multiple weapons dissolving when an NPC dies.
@@ -33,6 +34,7 @@
 - Fixed: d2_coast_10: Medic not opening the lighthouse door after being killed and respawned.
 - Fixed: Players unable to enter any vehicle after dying in their vehicle and someone else taking it over.
 - Fixed: Pointing at an enemy with "Over there" not ordering nearby allies to attack it.
+- Fixed: Weapon selection allowing weapons without ammo to be selected, and inconsistent automatic switching when running out of ammo.
 
 0.9.29
 - Improved: Use new checkpoint structure in mapscripts where possible with better positioning (first 5 chapters).
