@@ -356,85 +356,6 @@ if SERVER then
         end
     end
 
-    local function GetDamageValue(dmg)
-        if isnumber(dmg) then return dmg end
-        local cvar = GetConVar(dmg)
-        if cvar == nil then return 0 end
-        return cvar:GetFloat()
-    end
-
-    local WEAPON_PRIORITY_PENALTY =
-    {
-        ["weapon_frag"] = 100,
-        ["weapon_bugbait"] = 100,
-        ["weapon_crowbar"] = 100,
-    }
-
-    local DEFAULT_AMMO_DATA = {
-        npcdmg = 0,
-        plydmg = 0,
-        dmgtype = 0,
-    }
-
-    function GM:WeaponHasAmmo(ply, wep)
-        local primaryType = wep:GetPrimaryAmmoType()
-        local secondaryType = wep:GetSecondaryAmmoType()
-        if primaryType == -1 and secondaryType == -1 then return true end
-        if wep:Clip1() > 0 or wep:Clip2() > 0 then return true end
-        if primaryType ~= -1 and ply:GetAmmoCount(primaryType) > 0 then return true end
-        if secondaryType ~= -1 and ply:GetAmmoCount(secondaryType) > 0 then return true end
-        return false
-    end
-
-    function GM:GetWeaponScore(ply, wep)
-        local primaryType = wep:GetPrimaryAmmoType()
-        local secondaryType = wep:GetSecondaryAmmoType()
-        local ammoDataPrimary = game.GetAmmoData(primaryType) or DEFAULT_AMMO_DATA
-        local ammoDataSecondary = game.GetAmmoData(secondaryType) or DEFAULT_AMMO_DATA
-        local dmgPrimary = GetDamageValue(ammoDataPrimary.npcdmg) + GetDamageValue(ammoDataPrimary.plydmg)
-        if bit_band(ammoDataPrimary.dmgtype, DMG_BUCKSHOT) ~= 0 then dmgPrimary = dmgPrimary * 4 end
-        local dmgSecondary = GetDamageValue(ammoDataSecondary.npcdmg) + GetDamageValue(ammoDataSecondary.plydmg)
-        local bonusDual = (primaryType ~= -1 and secondaryType ~= -1) and 1 or 0
-        local score = wep:GetWeight() * 3
-        score = score + ((ply:GetAmmoCount(primaryType) * dmgPrimary) * 0.1) + ((ply:GetAmmoCount(secondaryType) * dmgSecondary) * 0.5) + bonusDual
-        return score - (WEAPON_PRIORITY_PENALTY[wep:GetClass()] or 0)
-    end
-
-    function GM:GetNextBestWeapon(ply, exclude)
-        local bestWep = nil
-        local bestScore = nil
-        for _, wep in ipairs(ply:GetWeapons()) do
-            if wep ~= exclude and self:WeaponHasAmmo(ply, wep) == true then
-                local score = self:GetWeaponScore(ply, wep)
-                if bestScore == nil or score > bestScore then
-                    bestWep = wep
-                    bestScore = score
-                end
-            end
-        end
-
-        return bestWep
-    end
-
-    function GM:ShouldSwitchToWeapon(ply, wep)
-        local activeWep = ply:GetActiveWeapon()
-        if not IsValid(activeWep) then return true end
-        if activeWep == wep then return false end
-        if ply:GetInfoNum("cl_autowepswitch", 1) == 0 then return false end
-        if self:WeaponHasAmmo(ply, wep) == false then return false end
-        return wep:GetWeight() > activeWep:GetWeight()
-    end
-
-    function GM:SelectBestWeapon(ply, exclude)
-        local betterWep = self:GetNextBestWeapon(ply, exclude)
-        if IsValid(betterWep) then
-            ply:SelectWeapon(betterWep:GetClass())
-            return
-        end
-
-        ply:SwitchToDefaultWeapon()
-    end
-
     function GM:RevivePlayer(ply, pos, ang, health)
         pos = pos or ply:GetPos()
         ang = ang or ply:GetAngles()
@@ -1389,6 +1310,7 @@ function GM:PlayerTick(ply, mv)
     self:UpdateGeigerCounter(ply, mv)
     self:PlayerWeaponTick(ply, mv)
     if SERVER then
+        self:WeaponSwitchTick(ply)
         self:PlayerCheckDrowning(ply)
         if ply:GetNWBool("LambdaHEVSuit", false) ~= ply:IsSuitEquipped() then ply:SetNWBool("LambdaHEVSuit", ply:IsSuitEquipped()) end
     end
@@ -1544,18 +1466,6 @@ end
 
 function GM:PlayerSwitchWeapon(ply, old, new)
     DbgPrint("PlayerSwitchWeapon", ply, old, new)
-end
-
-function GM:OnPlayerAmmoDepleted(ply, wep)
-    DbgPrint("Ammo Depleted: " .. tostring(ply) .. " - " .. tostring(wep))
-    if SERVER then
-        util.RunDelayed(function()
-            -- Only switch if we are still holding the empty weapon.
-            if ply:GetActiveWeapon() == wep then self:SelectBestWeapon(ply, wep) end
-        end, CurTime() + 1.5)
-    end
-
-    if CLIENT then ply:EmitSound("hl1/fvox/ammo_depleted.wav", 75, 100, 0.5) end
 end
 
 function GM:PlayerNoClip(ply, desiredState)
