@@ -9,6 +9,7 @@
 - Improved: Rebalance enemy spawn scaling.
 - Improved: Player speech menu is now a radial menu with categories, selected by mouse direction.
 - Improved: Weapon selection HUD with scaled weapon icons and a glow effect when changing the selection.
+- Improved: Kill feed icons are consistently sized and centered, with new icons for the strider buster, vehicles, Alyx's gun and the supercharged gravity gun, vehicle kills now show the driver.
 - Added: Setting to disable vehicle collisions.
 - Added: Movement style setting, Half-Life 2 (default) allows jumping onto ledges without having to crouch jump, Garry's Mod keeps the default movement.
 - Added: Lambda settings to the main menu when starting a new game, also available in singleplayer.
