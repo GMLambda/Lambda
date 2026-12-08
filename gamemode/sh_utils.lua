@@ -683,6 +683,163 @@ local function GetTriggerPlanes(trigger)
     return planes
 end
 
+local TRIGGER_CONVEX_CACHE = {}
+
+local function BuildTriggerConvex(verts)
+    local mins = Vector(verts[1].pos)
+    local maxs = Vector(verts[1].pos)
+    local center = Vector(0, 0, 0)
+
+    for _, v in ipairs(verts) do
+        local p = v.pos
+        mins.x = math.min(mins.x, p.x)
+        mins.y = math.min(mins.y, p.y)
+        mins.z = math.min(mins.z, p.z)
+        maxs.x = math.max(maxs.x, p.x)
+        maxs.y = math.max(maxs.y, p.y)
+        maxs.z = math.max(maxs.z, p.z)
+        center:Add(p)
+    end
+
+    center:Div(#verts)
+    local planes = {}
+    local seen = {}
+    local edgeMap = {}
+
+    local function AddEdge(p, q, planeKey)
+        local ka = string.format("%.2f %.2f %.2f", p.x, p.y, p.z)
+        local kb = string.format("%.2f %.2f %.2f", q.x, q.y, q.z)
+        local key = ka < kb and (ka .. "|" .. kb) or (kb .. "|" .. ka)
+        local edge = edgeMap[key]
+
+        if edge == nil then
+            edgeMap[key] = {
+                A = p,
+                B = q,
+                Planes = {
+                    [planeKey] = true
+                },
+                PlaneCount = 1,
+                Count = 1
+            }
+        else
+            if edge.Planes[planeKey] == nil then
+                edge.Planes[planeKey] = true
+                edge.PlaneCount = edge.PlaneCount + 1
+            end
+
+            edge.Count = edge.Count + 1
+        end
+    end
+
+    for i = 1, #verts - 2, 3 do
+        local a = verts[i].pos
+        local b = verts[i + 1].pos
+        local c = verts[i + 2].pos
+        local normal = (b - a):Cross(c - a)
+
+        if normal:LengthSqr() > 0.000001 then
+            normal:Normalize()
+            local dist = normal:Dot(a)
+
+            if normal:Dot(center) > dist then
+                normal:Mul(-1)
+                dist = -dist
+            end
+
+            local key = string.format("%.3f %.3f %.3f %.1f", normal.x, normal.y, normal.z, dist)
+
+            if seen[key] == nil then
+                seen[key] = true
+                planes[#planes + 1] = {
+                    Normal = normal,
+                    Dist = dist
+                }
+            end
+
+            AddEdge(a, b, key)
+            AddEdge(b, c, key)
+            AddEdge(c, a, key)
+        end
+    end
+
+    local edges = {}
+
+    for _, edge in pairs(edgeMap) do
+        if edge.PlaneCount > 1 or edge.Count == 1 then
+            edges[#edges + 1] = {edge.A, edge.B}
+        end
+    end
+
+    return {
+        Mins = mins,
+        Maxs = maxs,
+        Planes = planes,
+        Edges = edges
+    }
+end
+
+local function GetTriggerConvexes(trigger)
+    local mdl = trigger:GetModel() or ""
+    local cached = TRIGGER_CONVEX_CACHE[mdl]
+    if cached ~= nil then return cached end
+    local convexes = false
+
+    if SERVER and string.sub(mdl, 1, 1) == "*" then
+        local probe = ents.Create("base_anim")
+
+        if IsValid(probe) then
+            probe:SetModel(mdl)
+            probe:PhysicsInit(SOLID_VPHYSICS)
+            local phys = probe:GetPhysicsObject()
+
+            if IsValid(phys) then
+                phys:EnableCollisions(false)
+                local meshes = phys:GetMeshConvexes()
+
+                if meshes ~= nil and #meshes > 0 then
+                    convexes = {}
+
+                    for _, verts in ipairs(meshes) do
+                        if #verts >= 3 then
+                            convexes[#convexes + 1] = BuildTriggerConvex(verts)
+                        end
+                    end
+                end
+            end
+
+            probe:PhysicsDestroy()
+            probe:Remove()
+        end
+    end
+
+    TRIGGER_CONVEX_CACHE[mdl] = convexes
+
+    return convexes
+end
+
+function util.GetTriggerConvexes(trigger)
+    return GetTriggerConvexes(trigger)
+end
+
+local function IsBoxBehindPlanes(planes, localMins, localMaxs)
+    for _, plane in ipairs(planes) do
+        local n = plane.Normal
+        local minDot = n.x * (n.x > 0 and localMins.x or localMaxs.x) + n.y * (n.y > 0 and localMins.y or localMaxs.y) + n.z * (n.z > 0 and localMins.z or localMaxs.z)
+        if minDot > plane.Dist + TRIGGER_PLANE_EPSILON then return false end
+    end
+
+    return true
+end
+
+local function IsBoxInConvex(convex, localMins, localMaxs)
+    if localMins.x > convex.Maxs.x or localMaxs.x < convex.Mins.x then return false end
+    if localMins.y > convex.Maxs.y or localMaxs.y < convex.Mins.y then return false end
+    if localMins.z > convex.Maxs.z or localMaxs.z < convex.Mins.z then return false end
+
+    return IsBoxBehindPlanes(convex.Planes, localMins, localMaxs)
+end
+
 local function IsTouchingTrigger(trigger, ent)
     local entMins, entMaxs = ent:WorldSpaceAABB()
     local localMins = nil
@@ -709,16 +866,20 @@ local function IsTouchingTrigger(trigger, ent)
     if localMins.y > obbMaxs.y or localMaxs.y < obbMins.y then return false end
     if localMins.z > obbMaxs.z or localMaxs.z < obbMins.z then return false end
 
+    local convexes = GetTriggerConvexes(trigger)
+
+    if convexes ~= false then
+        for _, convex in ipairs(convexes) do
+            if IsBoxInConvex(convex, localMins, localMaxs) then return true end
+        end
+
+        return false
+    end
+
     local planes = GetTriggerPlanes(trigger)
     if planes == false then return true end
 
-    for _, plane in ipairs(planes) do
-        local n = plane.Normal
-        local minDot = n.x * (n.x > 0 and localMins.x or localMaxs.x) + n.y * (n.y > 0 and localMins.y or localMaxs.y) + n.z * (n.z > 0 and localMins.z or localMaxs.z)
-        if minDot > plane.Dist + TRIGGER_PLANE_EPSILON then return false end
-    end
-
-    return true
+    return IsBoxBehindPlanes(planes, localMins, localMaxs)
 end
 
 function util.TraceTriggerTouching(trigger, allEntities)

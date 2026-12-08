@@ -36,6 +36,50 @@ if SERVER then
         end
     end, "LambdaTriggerVisibility")
 
+    local lambda_debug_trigger_shapes = GetConVar("lambda_debug_trigger_shapes") or CreateConVar("lambda_debug_trigger_shapes", "0", FCVAR_NONE, "Draw the shapes Lua triggers use for touch checks and what they touch when enabled, requires developer 1")
+    local DEBUG_SHAPE_INTERVAL = 1
+    local DEBUG_SHAPE_LIFETIME = DEBUG_SHAPE_INTERVAL + 0.1
+    local DEBUG_DECISION_DURATION = 5
+    local DEBUG_COLOR_ENABLED = Color(0, 200, 255, 0)
+    local DEBUG_COLOR_DISABLED = Color(128, 128, 128, 0)
+    local DEBUG_COLOR_TOUCHING = Color(0, 255, 0, 40)
+    local DEBUG_COLOR_REJECTED = Color(255, 0, 0, 40)
+
+    local function DrawTriggerShapes()
+        for _, ent in ipairs(ents.GetAll()) do
+            if ent.IsLambdaTrigger ~= nil and ent:IsLambdaTrigger() == true then
+                local color = ent:IsDisabled() and DEBUG_COLOR_DISABLED or DEBUG_COLOR_ENABLED
+                local convexes = util.GetTriggerConvexes(ent)
+
+                if convexes ~= false then
+                    for _, convex in ipairs(convexes) do
+                        for _, edge in ipairs(convex.Edges) do
+                            debugoverlay.Line(ent:LocalToWorld(edge[1]), ent:LocalToWorld(edge[2]), DEBUG_SHAPE_LIFETIME, color, true)
+                        end
+                    end
+                else
+                    debugoverlay.BoxAngles(ent:GetPos(), ent:OBBMins(), ent:OBBMaxs(), ent:GetAngles(), DEBUG_SHAPE_LIFETIME, color)
+                end
+
+                debugoverlay.Text(ent:WorldSpaceCenter(), ent:GetClass() .. " " .. ent:GetName(), DEBUG_SHAPE_LIFETIME, false)
+            end
+        end
+    end
+
+    local function UpdateTriggerShapeDebug(enabled)
+        if enabled then
+            timer.Create("LambdaDebugTriggerShapes", DEBUG_SHAPE_INTERVAL, 0, DrawTriggerShapes)
+        else
+            timer.Remove("LambdaDebugTriggerShapes")
+        end
+    end
+
+    cvars.AddChangeCallback("lambda_debug_trigger_shapes", function(_, _, newValue)
+        UpdateTriggerShapeDebug(tobool(newValue))
+    end, "LambdaDebugTriggerShapes")
+
+    UpdateTriggerShapeDebug(lambda_debug_trigger_shapes:GetBool())
+
     SF_TRIGGER_ALLOW_CLIENTS = 0x01 -- Players can fire this trigger
     SF_TRIGGER_ALLOW_NPCS = 0x02 -- NPCS can fire this trigger
     SF_TRIGGER_ALLOW_PUSHABLES = 0x04 -- Pushables can fire this trigger
@@ -294,7 +338,24 @@ if SERVER then
                 self:AddEFlags(EFL_CHECK_UNTOUCH)
             end
 
-            local touching = util.TraceTriggerTouching(self)
+            local found = util.TraceTriggerTouching(self)
+            local touching = {}
+            local touchDebris = bit.band(self:GetSolidFlags(), FSOLID_TRIGGER_TOUCH_DEBRIS) ~= 0
+
+            for _, ent in ipairs(found) do
+                if ent:GetCollisionGroup() == COLLISION_GROUP_DEBRIS then
+                    if touchDebris then
+                        touching[#touching + 1] = ent
+                    end
+                elseif bit.band(ent:GetSolidFlags(), FSOLID_TRIGGER) == 0 then
+                    touching[#touching + 1] = ent
+                end
+            end
+
+            if lambda_debug_trigger_shapes:GetBool() then
+                self:DebugEnableDecisions(found, touching)
+            end
+
             for _, ent in ipairs(touching) do
                 self:StartTouch(ent)
             end
@@ -305,6 +366,41 @@ if SERVER then
                 end
             end
         end)
+    end
+
+    function ENT:DebugEnableDecisions(found, touching)
+        local inShape = {}
+        local accepted = {}
+
+        for _, ent in ipairs(found) do
+            inShape[ent] = true
+        end
+
+        for _, ent in ipairs(touching) do
+            accepted[ent] = true
+        end
+
+        local mins, maxs = self:WorldSpaceAABB()
+
+        for _, ent in ipairs(ents.FindInBox(mins, maxs)) do
+            if ent ~= self and (accepted[ent] == true or ent:GetSolid() ~= SOLID_NONE) then
+                local reason = "touching"
+
+                if accepted[ent] ~= true then
+                    if inShape[ent] ~= true then
+                        reason = "outside"
+                    elseif ent:GetCollisionGroup() == COLLISION_GROUP_DEBRIS then
+                        reason = "debris"
+                    else
+                        reason = "trigger"
+                    end
+                end
+
+                local entMins, entMaxs = ent:WorldSpaceAABB()
+                debugoverlay.Box(vector_origin, entMins, entMaxs, DEBUG_DECISION_DURATION, accepted[ent] == true and DEBUG_COLOR_TOUCHING or DEBUG_COLOR_REJECTED)
+                debugoverlay.Text(ent:WorldSpaceCenter(), tostring(ent) .. " " .. reason, DEBUG_DECISION_DURATION, false)
+            end
+        end
     end
 
     function ENT:Disable()
