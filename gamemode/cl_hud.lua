@@ -147,7 +147,7 @@ function GM:HUDPaint()
     if cl_drawhud:GetBool() == false then return end
     hook.Run("HUDDrawPickupHistory")
     hook.Run("HUDDrawHintHistory")
-    hook.Run("DrawDeathNotice")
+    hook.Run("DrawDeathNotice", 0.85, 0.04)
     hook.Run("DrawTauntsMenu")
     hook.Run("DrawMetrics")
     hook.Run("DrawWeaponSelectionMenu")
