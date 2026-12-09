@@ -786,7 +786,7 @@ local function GetTriggerConvexes(trigger)
     local convexes = false
 
     if SERVER and string.sub(mdl, 1, 1) == "*" then
-        local probe = ents.Create("base_anim")
+        local probe = ents.Create("base_brush")
 
         if IsValid(probe) then
             probe:SetModel(mdl)
