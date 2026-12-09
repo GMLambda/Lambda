@@ -74,8 +74,21 @@ if CLIENT then
     local PROXY_SIZE = 8
     local VISIBLE_FRACTION = 0.25
 
+    local VIS_TRACE_FILTER = {}
+    local VIS_TRACE = {
+        mask = MASK_VISIBLE,
+        filter = VIS_TRACE_FILTER
+    }
+
     local function IsPlayerVisible(ply, pixVisHandle)
-        return util.PixelVisible(ply:WorldSpaceCenter(), PROXY_SIZE, pixVisHandle) > VISIBLE_FRACTION
+        local center = ply:WorldSpaceCenter()
+        if util.PixelVisible(center, PROXY_SIZE, pixVisHandle) > VISIBLE_FRACTION then return true end
+        VIS_TRACE.start = EyePos()
+        VIS_TRACE.endpos = center
+        VIS_TRACE_FILTER[1] = LocalPlayer()
+        VIS_TRACE_FILTER[2] = ply
+
+        return util.TraceLine(VIS_TRACE).Hit == false
     end
 
     local TICK_DELAY = 1 / 30
@@ -156,6 +169,8 @@ if CLIENT then
         if ply == localPly then
             return
         end
+        render.SetColorModulation(1, 1, 1)
+        render.SetBlend(1)
         render.DepthRange(0.2, 0.3)
         do
             ply:DrawModel()
