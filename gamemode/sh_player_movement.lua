@@ -27,10 +27,31 @@ local function SimpleSpline(value)
     return (3 * valueSquared) - (2 * valueSquared * value)
 end
 
+local function IsHullClear(ply, pos, mins, maxs)
+    local tr = util.TraceHull({
+        start = pos,
+        endpos = pos,
+        mins = mins,
+        maxs = maxs,
+        mask = MASK_PLAYERSOLID,
+        collisiongroup = COLLISION_GROUP_PLAYER_MOVEMENT,
+        filter = ply
+    })
+
+    return tr.StartSolid ~= true
+end
+
+local function GetDuckHullDelta(ply)
+    local mins, maxs = ply:GetHull()
+    local duckMins, duckMaxs = ply:GetHullDuck()
+
+    return (maxs.z - mins.z) - (duckMaxs.z - duckMins.z)
+end
+
 local function GetUnDuckJumpRaise(ply, origin)
     local mins, maxs = ply:GetHull()
     local duckMins, duckMaxs = ply:GetHullDuck()
-    local delta = (maxs.z - mins.z) - (duckMaxs.z - duckMins.z)
+    local delta = GetDuckHullDelta(ply)
     local floorTrace = util.TraceHull({
         start = origin,
         endpos = origin - Vector(0, 0, delta),
@@ -55,6 +76,8 @@ local function GetUnDuckJumpRaise(ply, origin)
     })
 
     if standTrace.StartSolid or standTrace.Fraction < 1 then return nil end
+    if IsHullClear(ply, raisedOrigin, duckMins, duckMaxs) == false then return nil end
+    if IsHullClear(ply, raisedOrigin - Vector(0, 0, delta), mins, maxs) == false then return nil end
     return raise
 end
 
@@ -104,7 +127,11 @@ function GM:PlayerMovementSetupMove(ply, mv, cmd)
     if duckJumpStart == nil then return end
     local curTime = CurTime()
     if curTime >= duckJumpStart and curTime < plyTab.DuckJumpEnd then
-        mv:AddKey(IN_DUCK)
+        local duckMins, duckMaxs = ply:GetHullDuck()
+        local tuckedOrigin = mv:GetOrigin() + Vector(0, 0, GetDuckHullDelta(ply))
+        if IsHullClear(ply, tuckedOrigin, duckMins, duckMaxs) then
+            mv:AddKey(IN_DUCK)
+        end
     end
 end
 
