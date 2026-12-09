@@ -355,23 +355,34 @@ CHAR_TEX_ALIENFLESH = 'H'
 CHAR_TEX_CLIP = 'I'
 CHAR_TEX_SNOW = 'J'
 
+local function IsFleshSurface(surfaceName)
+    if surfaceName == nil or surfaceName == "" then return false end
+    local surfdata = surfacedata.GetByName(surfaceName)
+    if surfdata == nil then return false end
+    local matType = surfdata["gamematerial"]
+
+    return matType == CHAR_TEX_ANTLION or matType == CHAR_TEX_FLESH or matType == CHAR_TEX_BLOODYFLESH or matType == CHAR_TEX_ALIENFLESH
+end
+
 function ENTITY_META:IsVPhysicsFlesh()
     if CLIENT then
         -- Since they dont have physics this is our best bet.
         local class = self:GetClass()
-        if class == "prop_ragdoll" then return true end
+
+        if class == "prop_ragdoll" then
+            for bone = 0, self:GetBoneCount() - 1 do
+                if IsFleshSurface(self:GetBoneSurfaceProp(bone)) then return true end
+            end
+
+            return false
+        end
     end
 
     for i = 0, self:GetPhysicsObjectCount() - 1 do
         local phys = self:GetPhysicsObjectNum(i)
         local mat = phys:GetMaterial()
         --DbgPrint("MAT:" .. tostring(mat))
-        local surfdata = surfacedata.GetByName(mat)
-
-        if surfdata ~= nil then
-            local matType = surfdata["gamematerial"]
-            if matType == CHAR_TEX_ANTLION or matType == CHAR_TEX_FLESH or matType == CHAR_TEX_BLOODYFLESH or matType == CHAR_TEX_ALIENFLESH then return true end
-        end
+        if IsFleshSurface(mat) then return true end
     end
 
     return false
