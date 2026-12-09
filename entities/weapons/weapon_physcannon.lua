@@ -1619,7 +1619,8 @@ function SWEP:PuntRagdoll(ent, fwd, tr)
         owner:SimulateGravGunPickup(ent, true)
         local vel = fwd * 1500
         for i = 0, ent:GetPhysicsObjectCount() - 1 do
-            local phys = ent:GetPhysicsObject()
+            local phys = ent:GetPhysicsObjectNum(i)
+            if IsValid(phys) ~= true then continue end
             phys:AddVelocity(vel)
         end
     end
