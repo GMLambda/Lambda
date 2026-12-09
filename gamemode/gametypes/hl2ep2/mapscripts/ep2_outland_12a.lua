@@ -46,6 +46,10 @@ MAPSCRIPT.GlobalStates = {}
 MAPSCRIPT.Checkpoints = {}
 
 function MAPSCRIPT:PostInit()
+    ents.WaitForEntityByName("speedmod", function(ent)
+        ent:SetKeyValue("multiplayer", "1")
+    end)
+
     print("-- Incomplete mapscript --")
 
     -- 1. elevator wait and parented checkpoint

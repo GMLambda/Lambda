@@ -385,6 +385,12 @@ if SERVER then
         ply.LambdaSpawnTime = CurTime()
         ply.IsCurrentlySpawning = true
         ply.DeathAcknowledged = false
+        ply:SetNW2Int("LambdaDisabledButtons", 0)
+        ply:SetNW2Bool("LambdaHideHUD", false)
+        ply:AllowFlashlight(true)
+        ply:DrawViewModel(true)
+        ply:SetLaggedMovementValue(1)
+        ply.LambdaSpeedModLastWeapon = nil
         -- If we managed to spawn somehow else.
         self:RemovePlayerFromRespawnQueue(ply)
         self:PlayerSetModel(ply)

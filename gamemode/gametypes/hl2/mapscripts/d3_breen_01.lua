@@ -33,6 +33,10 @@ MAPSCRIPT.GlobalStates = {
 
 function MAPSCRIPT:PostInit()
     if SERVER then
+        ents.WaitForEntityByName("gman_speedmod_1", function(ent)
+            ent:SetKeyValue("multiplayer", "1")
+        end)
+
         DbgPrint("Startup")
         self.AllowPhyscannon = false
         self.SpawnInPod = true

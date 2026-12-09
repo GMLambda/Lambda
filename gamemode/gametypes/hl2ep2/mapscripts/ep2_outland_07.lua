@@ -70,6 +70,10 @@ MAPSCRIPT.Checkpoints = {
 }
 
 function MAPSCRIPT:PostInit()
+    ents.WaitForEntityByName("speedmod_player", function(ent)
+        ent:SetKeyValue("multiplayer", "1")
+    end)
+
     -- Create cvehicle_barn1 for all players.
     local datacvehicle_barn1 = game.FindEntityInMapData("cvehicle_barn1")
     if datacvehicle_barn1 ~= nil then

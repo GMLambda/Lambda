@@ -52,6 +52,14 @@ MAPSCRIPT.Checkpoints = {
 }
 
 function MAPSCRIPT:PostInit()
+    ents.WaitForEntityByName("speedmod", function(ent)
+        ent:SetKeyValue("multiplayer", "1")
+    end)
+
+    ents.WaitForEntityByName("startcar_speedmod", function(ent)
+        ent:SetKeyValue("multiplayer", "1")
+    end)
+
     -- Don't make the train fall.
     ents.WaitForEntityByName("prop.phys.train.04", function(ent)
         ent:SetName("lambda_prop.phys.train.04")

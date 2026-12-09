@@ -168,6 +168,11 @@ end
 
 function GM:StartCommand(ply, cmd)
     self:CalculateMovementAccuracy(ply)
+
+    local disabledButtons = ply:GetNW2Int("LambdaDisabledButtons", 0)
+    if disabledButtons ~= 0 then
+        cmd:SetButtons(bit.band(cmd:GetButtons(), bit.bnot(disabledButtons)))
+    end
     -- TODO: Make this a new setting so bots do random things.
     if false and ply:IsBot() then
         local rnd = math.random(0, 200)

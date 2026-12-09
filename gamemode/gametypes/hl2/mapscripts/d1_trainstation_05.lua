@@ -46,6 +46,10 @@ MAPSCRIPT.Checkpoints = {
 
 function MAPSCRIPT:PostInit()
     if SERVER then
+        ents.WaitForEntityByName("teleport_speedmod_1", function(ent)
+            ent:SetKeyValue("multiplayer", "1")
+        end)
+
         self.DefaultLoadout.HEV = false
 
         ents.WaitForEntityByName("player_in_teleport", function(ent)

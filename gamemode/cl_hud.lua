@@ -25,6 +25,10 @@ local function AskWeapon(ply, hud, wep)
 end
 
 local hidehud = GetConVar("hidehud") or CreateConVar("hidehud", "0", 0, "Hides the HUD")
+
+local function IsHUDHidden(ply)
+    return hidehud:GetBool() == true or ply:GetNW2Bool("LambdaHideHUD", false) == true
+end
 local MenuCookieStr = "LambdaMenuOpened"
 local NextMenuHint = SysTime()
 local MenuHintInitialDelay = 5
@@ -92,7 +96,7 @@ function GM:HUDTick()
     local CHudHealth = (not wep:IsValid() or AskWeapon(ply, "CHudHealth", wep) ~= false) and hook.Call("HUDShouldDraw", nil, "CHudHealth") ~= false and not hideHud
     local CHudBattery = (not wep:IsValid() or AskWeapon(ply, "CHudBattery", wep) ~= false) and hook.Call("HUDShouldDraw", nil, "CHudBattery") ~= false and not hideHud
     local CHudSecondaryAmmo = (wep:IsValid() and AskWeapon(ply, "CHudSecondaryAmmo", wep) ~= false) and hook.Call("HUDShouldDraw", nil, "CHudSecondaryAmmo") ~= false and not hideHud
-    local drawHud = ply:IsSuitEquipped() and ply:Alive() and hidehud:GetBool() ~= true and ply:GetViewEntity() == ply
+    local drawHud = ply:IsSuitEquipped() and ply:Alive() and IsHUDHidden(ply) == false and ply:GetViewEntity() == ply
 
     if IsValid(self.HUDSuit) then
         local vehicle = ply:GetVehicle()
@@ -108,7 +112,7 @@ end
 function GM:HUDShouldDraw(hudName)
     local ply = LocalPlayer()
     if not IsValid(ply) then return false end
-    if hidehud:GetBool() == true then return false end
+    if IsHUDHidden(ply) then return false end
 
     if hudName == "CHudCrosshair" then
         local wep = ply:GetActiveWeapon()
@@ -145,6 +149,8 @@ local cl_drawhud = GetConVar("cl_drawhud")
 
 function GM:HUDPaint()
     if cl_drawhud:GetBool() == false then return end
+    local localPly = LocalPlayer()
+    if IsValid(localPly) and localPly:GetNW2Bool("LambdaHideHUD", false) == true then return end
     hook.Run("HUDDrawPickupHistory")
     hook.Run("HUDDrawHintHistory")
     hook.Run("DrawDeathNotice", 0.85, 0.04)

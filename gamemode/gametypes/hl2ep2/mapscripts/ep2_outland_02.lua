@@ -53,6 +53,10 @@ MAPSCRIPT.Checkpoints = {
 }
 
 function MAPSCRIPT:PostInit()
+    ents.WaitForEntityByName("teleport_speedmod_1", function(ent)
+        ent:SetKeyValue("multiplayer", "1")
+    end)
+
     if GAMEMODE:GetPreviousMap() == "ep2_outland_04" then
         -- Came from 04 by the elevator.
         ents.RemoveByClass("info_player_start")
