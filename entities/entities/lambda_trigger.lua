@@ -3,7 +3,7 @@ if SERVER then
 end
 
 --local DbgPrint = function() end
-local showtriggers = GetConVar("showtriggers")
+local showtriggers = GetConVar("lambda_showtriggers") or CreateConVar("lambda_showtriggers", "0", FCVAR_CHEAT + FCVAR_REPLICATED)
 local DbgPrint = GetLogging("Trigger")
 local DbgPrint2 = GetLogging("TriggerTouch")
 local IsValid = IsValid
@@ -27,58 +27,130 @@ if SERVER then
     util.AddNetworkString("LambdaTriggerUpdate")
     DEFINE_BASECLASS("lambda_entity")
 
-    cvars.AddChangeCallback("showtriggers", function(_, _, newValue)
-        local show = tobool(newValue)
-        for _, ent in ipairs(ents.GetAll()) do
-            if ent.IsLambdaTrigger ~= nil and ent:IsLambdaTrigger() == true then
-                ent:UpdateTriggerVisibility(show)
-            end
-        end
-    end, "LambdaTriggerVisibility")
+    local TRIGGER_CLASSES = {
+        ["trigger"] = true,
+        ["trigger_autosave"] = true,
+        ["trigger_brush"] = true,
+        ["trigger_catapult"] = true,
+        ["trigger_changelevel"] = true,
+        ["trigger_gravity"] = true,
+        ["trigger_hurt"] = true,
+        ["trigger_impact"] = true,
+        ["trigger_look"] = true,
+        ["trigger_multiple"] = true,
+        ["trigger_once"] = true,
+        ["trigger_physics_trap"] = true,
+        ["trigger_playermovement"] = true,
+        ["trigger_portal_cleanser"] = true,
+        ["trigger_proximity"] = true,
+        ["trigger_push"] = true,
+        ["trigger_remove"] = true,
+        ["trigger_rpgfire"] = true,
+        ["trigger_serverragdoll"] = true,
+        ["trigger_soundscape"] = true,
+        ["trigger_teleport"] = true,
+        ["trigger_teleport_relative"] = true,
+        ["trigger_togglesave"] = true,
+        ["trigger_tonemap"] = true,
+        ["trigger_transition"] = true,
+        ["trigger_vehicle_cargo"] = true,
+        ["trigger_vphysics_motion"] = true,
+        ["trigger_waterydeath"] = true,
+        ["trigger_weapon_dissolve"] = true,
+        ["trigger_weapon_strip"] = true,
+        ["trigger_wind"] = true,
+    }
 
-    local lambda_debug_trigger_shapes = GetConVar("lambda_debug_trigger_shapes") or CreateConVar("lambda_debug_trigger_shapes", "0", FCVAR_NONE, "Draw the shapes Lua triggers use for touch checks and what they touch when enabled, requires developer 1")
-    local DEBUG_SHAPE_INTERVAL = 1
-    local DEBUG_SHAPE_LIFETIME = DEBUG_SHAPE_INTERVAL + 0.1
+    local DEBUG_SHAPE_INTERVAL = 0.2
+    local DEBUG_SHAPE_LIFETIME = DEBUG_SHAPE_INTERVAL + 0.05
     local DEBUG_DECISION_DURATION = 5
     local DEBUG_COLOR_ENABLED = Color(0, 200, 255, 0)
     local DEBUG_COLOR_DISABLED = Color(128, 128, 128, 0)
-    local DEBUG_COLOR_TOUCHING = Color(0, 255, 0, 40)
-    local DEBUG_COLOR_REJECTED = Color(255, 0, 0, 40)
+    local DEBUG_COLOR_TEXT = Color(255, 255, 255, 255)
+    local DEBUG_COLOR_TOUCHING = Color(0, 255, 0, 3)
+    local DEBUG_COLOR_REJECTED = Color(255, 0, 0, 3)
 
-    local function DrawTriggerShapes()
-        for _, ent in ipairs(ents.GetAll()) do
-            if ent.IsLambdaTrigger ~= nil and ent:IsLambdaTrigger() == true then
-                local color = ent:IsDisabled() and DEBUG_COLOR_DISABLED or DEBUG_COLOR_ENABLED
-                local convexes = util.GetTriggerConvexes(ent)
+    local function IsTriggerEnabled(ent)
+        if ent.IsLambdaTrigger ~= nil and ent:IsLambdaTrigger() == true then return ent:IsDisabled() == false end
 
-                if convexes ~= false then
-                    for _, convex in ipairs(convexes) do
-                        for _, edge in ipairs(convex.Edges) do
-                            debugoverlay.Line(ent:LocalToWorld(edge[1]), ent:LocalToWorld(edge[2]), DEBUG_SHAPE_LIFETIME, color, true)
-                        end
-                    end
-                else
-                    debugoverlay.BoxAngles(ent:GetPos(), ent:OBBMins(), ent:OBBMaxs(), ent:GetAngles(), DEBUG_SHAPE_LIFETIME, color)
+        return bit.band(ent:GetSolidFlags(), FSOLID_TRIGGER) ~= 0
+    end
+
+    local function GetTriggerFilterName(ent)
+        if ent.IsLambdaTrigger ~= nil and ent:IsLambdaTrigger() == true then return ent:GetNWVar("FilterName", "") end
+
+        return ent:GetInternalVariable("m_iFilterName") or ""
+    end
+
+    local function DrawTrigger(viewPos, ent)
+        local origin = ent:GetPos()
+        local viewDist = origin:Distance(viewPos)
+        if viewDist > 1000 then
+            return
+        end
+        local enabled = IsTriggerEnabled(ent)
+        local color = enabled and DEBUG_COLOR_ENABLED or DEBUG_COLOR_DISABLED
+        local convexes = util.GetTriggerConvexes(ent)
+
+        if convexes ~= false then
+            for _, convex in ipairs(convexes) do
+                for _, edge in ipairs(convex.Edges) do
+                    debugoverlay.Line(ent:LocalToWorld(edge[1]), ent:LocalToWorld(edge[2]), DEBUG_SHAPE_LIFETIME, color, true)
                 end
+            end
+        else
+            debugoverlay.BoxAngles(ent:GetPos(), ent:OBBMins(), ent:OBBMaxs(), ent:GetAngles(), DEBUG_SHAPE_LIFETIME, color)
+        end
 
-                debugoverlay.Text(ent:WorldSpaceCenter(), ent:GetClass() .. " " .. ent:GetName(), DEBUG_SHAPE_LIFETIME, false)
+        local name = ent:GetName()
+        if name == "" then
+            name = ent:GetClass()
+        end
+
+        local lines = {
+            string.format("(%d) Name: %s (%s)", ent:EntIndex(), name, ent:GetClass()),
+            string.format("Position: %.1f, %.1f, %.1f", origin.x, origin.y, origin.z),
+            "Model: " .. (ent:GetModel() or ""),
+            enabled and "State: Enabled" or "State: Disabled"
+        }
+
+        local filterName = GetTriggerFilterName(ent)
+        if filterName ~= "" then
+            lines[#lines + 1] = "Filter: " .. filterName
+        end
+
+        local center = ent:WorldSpaceCenter()
+        for i, text in ipairs(lines) do
+            debugoverlay.EntityTextAtPosition(center, i - 1, text, DEBUG_SHAPE_LIFETIME, DEBUG_COLOR_TEXT)
+        end
+    end
+
+    local function DrawTriggers()
+        local ply = Entity(1)
+        if not IsValid(ply) then
+            return
+        end
+        local viewPos = ply:EyePos()
+        for _, ent in ipairs(ents.GetAll()) do
+            if TRIGGER_CLASSES[ent:GetClass()] then
+                DrawTrigger(viewPos, ent)
             end
         end
     end
 
-    local function UpdateTriggerShapeDebug(enabled)
+    local function UpdateTriggerDrawing(enabled)
         if enabled then
-            timer.Create("LambdaDebugTriggerShapes", DEBUG_SHAPE_INTERVAL, 0, DrawTriggerShapes)
+            timer.Create("LambdaShowTriggers", DEBUG_SHAPE_INTERVAL, 0, DrawTriggers)
         else
-            timer.Remove("LambdaDebugTriggerShapes")
+            timer.Remove("LambdaShowTriggers")
         end
     end
 
-    cvars.AddChangeCallback("lambda_debug_trigger_shapes", function(_, _, newValue)
-        UpdateTriggerShapeDebug(tobool(newValue))
-    end, "LambdaDebugTriggerShapes")
+    cvars.AddChangeCallback("lambda_showtriggers", function(_, _, newValue)
+        UpdateTriggerDrawing(tobool(newValue))
+    end, "LambdaTriggerVisibility")
 
-    UpdateTriggerShapeDebug(lambda_debug_trigger_shapes:GetBool())
+    UpdateTriggerDrawing(showtriggers:GetBool())
 
     SF_TRIGGER_ALLOW_CLIENTS = 0x01 -- Players can fire this trigger
     SF_TRIGGER_ALLOW_NPCS = 0x02 -- NPCS can fire this trigger
@@ -222,7 +294,6 @@ if SERVER then
 
         --DbgPrint(self, "OnTriggerEvents: " .. #self.OnTriggerEvents)
         --DbgPrint(self, "OnStartTouchEvents: " .. #self.OnStartTouchEvents)
-        self:UpdateTriggerVisibility(showtriggers:GetBool())
 
         if self:GetNWVar("Blocked") == true then
             self:HandleBlockingUpdate(nil, false, true)
@@ -239,17 +310,6 @@ if SERVER then
 
     function ENT:KeyValue(key, val)
         BaseClass.KeyValue(self, key, val)
-    end
-
-    function ENT:UpdateTriggerVisibility(show)
-        local overlays = bit.bor(OVERLAY_PIVOT_BIT, OVERLAY_BBOX_BIT, OVERLAY_NAME_BIT)
-        if show == true then
-            self:RemoveEffects(EF_NODRAW)
-            self:AddDebugOverlays(overlays)
-        else
-            self:AddEffects(EF_NODRAW)
-            self:RemoveDebugOverlays(overlays)
-        end
     end
 
     function ENT:HandleDisableChange(key, wasDisabled, isDisabled)
@@ -352,7 +412,7 @@ if SERVER then
                 end
             end
 
-            if lambda_debug_trigger_shapes:GetBool() then
+            if showtriggers:GetBool() then
                 self:DebugEnableDecisions(found, touching)
             end
 
@@ -646,8 +706,17 @@ if SERVER then
     local function GetTeleportPos(ply, pos)
         local hullMins, hullMaxs = ply:GetHull()
 
+        local upTr = util.TraceHull({
+            start = pos,
+            endpos = pos + Vector(0, 0, 70),
+            filter = TeleportPosFilter,
+            mins = hullMins,
+            maxs = hullMaxs,
+            mask = MASK_SHOT_HULL
+        })
+
         local tr = util.TraceHull({
-            start = pos + Vector(0, 0, 70),
+            start = upTr.HitPos,
             endpos = pos,
             filter = TeleportPosFilter,
             mins = hullMins,
