@@ -405,6 +405,22 @@ function GM:ProcessAntlionCollision(ent)
     end
 end
 
+function GM:ProcessPhysicsNPCSolver(ent)
+    local npc = ent:GetInternalVariable("m_hNPC")
+    if IsValid(npc) and npc == ent:GetInternalVariable("m_hEntity") then
+        MsgC(Color( 255, 221, 102, 255 ), "Detected physics solver " .. tostring(ent) .. " with target as its self, removing, this prevents a freeze.\n")
+        ent:Remove()
+    end
+end
+
+function GM:ProcessPhysicsEntitySolver(ent)
+    local movingEnt = ent:GetInternalVariable("m_hMovingEntity")
+    if IsValid(movingEnt) and movingEnt == ent:GetInternalVariable("m_hPhysicsBlocker") then
+        MsgC(Color( 255, 221, 102, 255 ), "Detected physics solver " .. tostring(ent) .. " with target as its self, removing, this prevents a freeze.\n")
+        ent:Remove()
+    end
+end
+
 local ENTITY_PROCESSORS = {
     ["env_hudhint"] = {
         PostFrame = true,
@@ -433,6 +449,14 @@ local ENTITY_PROCESSORS = {
     ["npc_antlion"] = {
         PostFrame = true,
         Fn = GM.ProcessAntlionCollision
+    },
+    ["physics_npc_solver"] = {
+        PostFrame = true,
+        Fn = GM.ProcessPhysicsNPCSolver
+    },
+    ["physics_entity_solver"] = {
+        PostFrame = true,
+        Fn = GM.ProcessPhysicsEntitySolver
     }
 }
 
