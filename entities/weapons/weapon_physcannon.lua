@@ -1415,6 +1415,11 @@ function SWEP:DetachObject(launched)
 
     if controller:IsObjectAttached() == false then
         DbgPrint(self, "No object attached")
+        if controller:GetAttachedObject() ~= nil then
+            controller:DetachObject(launched)
+            self:DoEffect(EFFECT_READY)
+            self:SetNextIdleTime(CurTime() + 0.2)
+        end
 
         return
     end
