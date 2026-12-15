@@ -148,6 +148,7 @@ function GAMETYPE:InitSettings()
     self.Base:InitSettings()
     GAMEMODE:AddSetting("dynamic_checkpoints", {
         Category = "SERVER",
+        Group = "Respawn & Checkpoints",
         NiceName = "#GM_DYNCHECKPOINT",
         Description = "Dynamic checkpoints",
         Type = "bool",
@@ -157,6 +158,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("allow_npcdmg", {
         Category = "SERVER",
+        Group = "Players",
         NiceName = "#GM_NPCDMG",
         Description = "Friendly NPC damage",
         Type = "bool",
@@ -166,6 +168,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("player_tracker", {
         Category = "SERVER",
+        Group = "Players",
         NiceName = "#GM_PLYTRACK",
         Description = "Player tracking",
         Type = "bool",

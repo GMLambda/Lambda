@@ -107,6 +107,7 @@ function GM:AddSetting(id, option, fn)
 
     local setting = {}
     setting.Category = option.Category
+    setting.Group = option.Group
     setting.Name = id
     setting.NiceName = option.NiceName
     setting.Description = option.Description

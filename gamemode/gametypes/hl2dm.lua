@@ -187,6 +187,7 @@ function GAMETYPE:InitSettings()
     self.Base:InitSettings()
     GAMEMODE:AddSetting("dm_fraglimit", {
         Category = "SERVER",
+        Group = "Deathmatch",
         NiceName = "#GM_DM_FRAGLIMIT",
         Description = "#GM_DM_FRAGLIMIT_DESC",
         Type = "int",
@@ -200,6 +201,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("dm_timelimit", {
         Category = "SERVER",
+        Group = "Deathmatch",
         NiceName = "#GM_DM_TIMELIMIT",
         Description = "#GM_DM_TIMELIMIT_DESC",
         Type = "int",
@@ -213,6 +215,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("dm_teamonly", {
         Category = "SERVER",
+        Group = "Deathmatch",
         NiceName = "#GM_DM_TEAMONLY",
         Description = "#GM_DM_TEAMONLY_DESC",
         Type = "bool",

@@ -165,8 +165,6 @@ function PANEL:Init()
         UpdateVoiceCombo()
     end
 
-    sheetPanel:AddSheet("VOICE", voicePanel)
-
     local bgPanel = sheetPanel:Add("DPanel")
 
     local bgList = bgPanel:Add("DPanelList")
@@ -188,6 +186,8 @@ function PANEL:Init()
     if ThirdParty_EnhancedPlayermodelSelector(true) then
         bgTab.Tab:SetVisible(false)
     end
+
+    sheetPanel:AddSheet("VOICE", voicePanel)
 
     local function HighlightTab(state)
         if state then

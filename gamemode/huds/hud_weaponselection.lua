@@ -312,10 +312,10 @@ end
 
 local function DrawWeaponIcon(wep, x, y, w, h, col, alpha, blur)
     if wep:IsScripted() and wep.DrawWeaponSelection ~= nil then
-        wep:DrawWeaponSelection(x, y, w, h, 255 * alpha)
+        wep:DrawWeaponSelection(x, y, w, h, 255 * alpha, col)
         for i = blur, 0, -1 do
             if i <= 0 then break end
-            wep:DrawWeaponSelection(x, y, w, h, 255 * alpha * math.min(i, 1))
+            wep:DrawWeaponSelection(x, y, w, h, 255 * alpha * math.min(i, 1), col)
         end
 
         return

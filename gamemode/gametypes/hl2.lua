@@ -243,6 +243,7 @@ function GAMETYPE:InitSettings()
     self.Base:InitSettings()
     GAMEMODE:AddSetting("dynamic_checkpoints", {
         Category = "SERVER",
+        Group = "Respawn & Checkpoints",
         NiceName = "#GM_DYNCHECKPOINT",
         Description = "#GM_DYNCHECKPOINT_DESC",
         Type = "bool",
@@ -252,6 +253,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("allow_npcdmg", {
         Category = "SERVER",
+        Group = "Players",
         NiceName = "#GM_NPCDMG",
         Description = "#GM_NPCDMG_DESC",
         Type = "bool",
@@ -261,6 +263,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("player_tracker", {
         Category = "SERVER",
+        Group = "Players",
         NiceName = "#GM_PLYTRACK",
         Description = "#GM_PLYTRACK_DESC",
         Type = "bool",
@@ -270,6 +273,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("friendly_antlion_collision", {
         Category = "SERVER",
+        Group = "Players",
         NiceName = "#GM_ANTLIONCOLLISION",
         Description = "#GM_ANTLIONCOLLISION_DESC",
         Type = "bool",
@@ -279,6 +283,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("player_speech", {
         Category = "SERVER",
+        Group = "Players",
         NiceName = "#GM_PLAYERSPEECH",
         Description = "#GM_PLAYERSPEECH_DESC",
         Type = "bool",
@@ -288,6 +293,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("player_damage_speech", {
         Category = "SERVER",
+        Group = "Players",
         NiceName = "#GM_PLAYERHURTSOUNDS",
         Description = "#GM_PLAYERHURTSOUNDS_DESC",
         Type = "bool",

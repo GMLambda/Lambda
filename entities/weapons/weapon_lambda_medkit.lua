@@ -710,8 +710,12 @@ if CLIENT then
     })
 end
 
-function SWEP:DrawWeaponSelection(x, y, wide, tall, alpha)
-    surface.SetTextColor(255, 220, 0, alpha)
+function SWEP:DrawWeaponSelection(x, y, wide, tall, alpha, col)
+    if col ~= nil then
+        surface.SetTextColor(col.r, col.g, col.b, alpha)
+    else
+        surface.SetTextColor(255, 220, 0, alpha)
+    end
     surface.SetFont("LambdaMedkitFont")
     local w, h = surface.GetTextSize("+")
     surface.SetTextPos(x + (wide / 2) - (w / 2), y + (tall / 2) - (h / 2))

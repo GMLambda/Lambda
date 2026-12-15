@@ -52,6 +52,7 @@ function GM:InitDifficultySettings()
 
     self:AddSetting("difficulty", {
         Category = "SERVER",
+        Group = "Game",
         NiceName = "#GM_DIFFICULTY",
         Description = "#GM_DIFFICULTY_DESC",
         Type = "int",

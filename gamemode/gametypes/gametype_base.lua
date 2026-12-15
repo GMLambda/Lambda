@@ -314,6 +314,7 @@ function GAMETYPE:InitSettings()
     --SERVER
     GAMEMODE:AddSetting("walkspeed", {
         Category = "SERVER",
+        Group = "Movement",
         NiceName = "#GM_WALKSPEED",
         Description = "#GM_WALKSPEED_DESC",
         Type = "int",
@@ -327,6 +328,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("normspeed", {
         Category = "SERVER",
+        Group = "Movement",
         NiceName = "#GM_NORMSPEED",
         Description = "#GM_NORMSPEED_DESC",
         Type = "int",
@@ -340,6 +342,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("sprintspeed", {
         Category = "SERVER",
+        Group = "Movement",
         NiceName = "#GM_SPRINTSPEED",
         Description = "#GM_SPRINTSPEED_DESC",
         Type = "int",
@@ -353,6 +356,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("connect_timeout", {
         Category = "SERVER",
+        Group = "Map & Round",
         NiceName = "#GM_CONNECTTIMEOUT",
         Description = "#GM_CONNECTTIMEOUT_DESC",
         Type = "int",
@@ -365,6 +369,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("playercollision", {
         Category = "SERVER",
+        Group = "Players",
         NiceName = "#GM_PLAYERCOLLISION",
         Description = "#GM_PLAYERCOLLISION_DESC",
         Type = "bool",
@@ -374,6 +379,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("vehiclecollision", {
         Category = "SERVER",
+        Group = "Players",
         NiceName = "#GM_VEHICLECOLLISION",
         Description = "#GM_VEHICLECOLLISION_DESC",
         Type = "bool",
@@ -383,6 +389,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("friendlyfire", {
         Category = "SERVER",
+        Group = "Players",
         NiceName = "#GM_FRIENDLYFIRE",
         Description = "#GM_FRIENDLYFIRE_DESC",
         Type = "bool",
@@ -392,6 +399,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("prevent_item_move", {
         Category = "SERVER",
+        Group = "Items & Weapons",
         NiceName = "#GM_PREVENTITEMMOVE",
         Description = "#GM_PREVENTITEMMOVE_DESC",
         Type = "bool",
@@ -401,6 +409,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("limit_default_ammo", {
         Category = "SERVER",
+        Group = "Items & Weapons",
         NiceName = "#GM_DEFAMMO",
         Description = "#GM_DEFAMMO_DESC",
         Type = "bool",
@@ -410,6 +419,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("allow_auto_jump", {
         Category = "SERVER",
+        Group = "Movement",
         NiceName = "#GM_AUTOJUMP",
         Description = "#GM_AUTOJUMP_DESC",
         Type = "bool",
@@ -419,6 +429,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("max_respawn_timeout", {
         Category = "SERVER",
+        Group = "Respawn & Checkpoints",
         NiceName = "#GM_RESPAWNTIME",
         Description = "#GM_RESPAWNTIME_DESC",
         Type = "int",
@@ -432,6 +443,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("checkpoint_respawn", {
         Category = "SERVER",
+        Group = "Respawn & Checkpoints",
         NiceName = "#GM_CHECKPOINT_RESPAWN",
         Description = "#GM_CHECKPOINT_RESPAWN_DESC",
         Type = "bool",
@@ -441,6 +453,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("map_restart_timeout", {
         Category = "SERVER",
+        Group = "Map & Round",
         NiceName = "#GM_RESTARTTIME",
         Description = "#GM_RESTARTTIME_DESC",
         Type = "int",
@@ -454,6 +467,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("map_change_timeout", {
         Category = "SERVER",
+        Group = "Map & Round",
         NiceName = "#GM_MAPCHANGETIME",
         Description = "#GM_MAPCHANGETIME_DESC",
         Type = "int",
@@ -467,6 +481,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("checkpoint_timeout", {
         Category = "SERVER",
+        Group = "Respawn & Checkpoints",
         NiceName = "#GM_CHECKPOINTTIMEOUT",
         Description = "#GM_CHECKPOINTTIMEOUT_DESC",
         HelpText = "Set to 0 to disable timeout",
@@ -481,6 +496,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("player_god", {
         Category = "SERVER",
+        Group = "Players",
         NiceName = "#GM_GODMODE",
         Description = "#GM_GODMODE_DESC",
         Type = "bool",
@@ -490,6 +506,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("pickup_delay", {
         Category = "SERVER",
+        Group = "Items & Weapons",
         NiceName = "#GM_PICKUPDELAY",
         Description = "#GM_PICKUPDELAY_DESC",
         Type = "float",
@@ -510,6 +527,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("weapondropmode", {
         Category = "SERVER",
+        Group = "Items & Weapons",
         NiceName = "#GM_WEAPONDROP",
         Description = "#GM_WEAPONDROP_DESC",
         Type = "int",
@@ -527,6 +545,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("abh", {
         Category = "SERVER",
+        Group = "Movement",
         NiceName = "#GM_ABH",
         Description = "#GM_ABH_DESC",
         Type = "bool",
@@ -536,6 +555,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("movement_style", {
         Category = "SERVER",
+        Group = "Movement",
         NiceName = "#GM_MOVEMENTSTYLE",
         Description = "#GM_MOVEMENTSTYLE_DESC",
         Type = "int",
@@ -552,6 +572,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("changelevel_delay", {
         Category = "SERVER",
+        Group = "Map & Round",
         NiceName = "#GM_CHANGELVLDELAY",
         Description = "#GM_CHANGELVLDELAY_DESC",
         Type = "int",
@@ -565,6 +586,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("max_cockroaches", {
         Category = "SERVER",
+        Group = "Misc",
         NiceName = "#GM_COCKROACHES",
         Description = "#GM_COCKROACHES_DESC",
         Type = "int",
