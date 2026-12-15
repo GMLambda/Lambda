@@ -13,6 +13,7 @@
 - Added: Setting to disable vehicle collisions.
 - Added: Movement style setting, Half-Life 2 (default) allows jumping onto ledges without having to crouch jump, Garry's Mod keeps the default movement.
 - Added: Lambda settings to the main menu when starting a new game, also available in singleplayer.
+- Added: "Track players" client setting to choose whether to see other players through walls, the server setting is now "Allow player tracking".
 - Fixed: Bad lightning by forcing r_radiosity convar to 4.
 - Fixed: Multiple weapons dissolving when an NPC dies.
 - Fixed: ep1_citadel_03 disabled clip so Alyx can go through the door sooner.

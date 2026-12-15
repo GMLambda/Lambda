@@ -126,7 +126,7 @@ if CLIENT then
             return true
         end
 
-        renderData.allowTracking = GAMEMODE:AllowPlayerTracking()
+        renderData.allowTracking = GAMEMODE:AllowPlayerTracking() and lambda_track_players:GetBool()
 
         if renderData.allowTracking == false and dot < 0.8 then
             renderData.valid = false

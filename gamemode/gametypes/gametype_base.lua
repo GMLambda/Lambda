@@ -379,7 +379,7 @@ function GAMETYPE:InitSettings()
 
     GAMEMODE:AddSetting("vehiclecollision", {
         Category = "SERVER",
-        Group = "Players",
+        Group = "Vehicles",
         NiceName = "#GM_VEHICLECOLLISION",
         Description = "#GM_VEHICLECOLLISION_DESC",
         Type = "bool",

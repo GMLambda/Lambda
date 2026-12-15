@@ -1,7 +1,7 @@
 local PANEL = {}
 local colWHITE = Color(255, 255, 255, 195)
 local DEFAULT_GROUP = "Misc"
-local GROUP_ORDER = {"Game", "Movement", "Players", "Respawn & Checkpoints", "Map & Round", "Items & Weapons", "Deathmatch", "Misc"}
+local GROUP_ORDER = {"Game", "Movement", "Players", "Vehicles", "Respawn & Checkpoints", "Map & Round", "Items & Weapons", "Deathmatch", "Misc"}
 Derma_Install_Convar_Functions(PANEL)
 
 local function IsDefaultValue(setting, value)

@@ -31,6 +31,9 @@ function PANEL_FX:Init()
         return physcannon_glow
     end)
 
+    self:AddHeader("Players")
+    self:AddCheckBoxRow("Track players", "lambda_track_players", "Show other players through walls when the server allows it")
+
     self:AddHeader("Vehicle")
     -- Draw player
     self:AddCheckBoxRow("Draw local player", "lambda_vehicle_drawplayer")
