@@ -666,6 +666,10 @@ function SWEP:PreDrawViewModel(vm, wep, ply)
     render.MaterialOverride(self.Mat)
 end
 
+function SWEP:ViewModelDrawn(vm)
+    render.MaterialOverride(nil)
+end
+
 function SWEP:PostDrawViewModel(vm, wep, ply)
     render.MaterialOverride(nil)
 end

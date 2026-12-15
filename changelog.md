@@ -38,6 +38,7 @@
 - Fixed: Players unable to enter any vehicle after dying in their vehicle and someone else taking it over.
 - Fixed: Pointing at an enemy with "Over there" not ordering nearby allies to attack it.
 - Fixed: Weapon selection allowing weapons without ammo to be selected, and inconsistent automatic switching when running out of ammo.
+- Fixed: Medkit glow material being applied to the viewmodel hands.
 
 0.9.29
 - Improved: Use new checkpoint structure in mapscripts where possible with better positioning (first 5 chapters).
