@@ -28,6 +28,25 @@ GAMETYPE.ClassesEnemyNPC = {
     ["npc_combinegunship"] = true
 }
 
+GAMETYPE.BossNPCClasses = {
+    ["npc_combinegunship"] = {
+        HitConVars = {"sk_gunship_health_increments"}
+    },
+    ["npc_strider"] = {
+        HitConVars = {"sk_strider_num_missiles1", "sk_strider_num_missiles2", "sk_strider_num_missiles3"}
+    },
+    ["npc_helicopter"] = {
+        HitConVars = {"sk_helicopter_num_bombs1", "sk_helicopter_num_bombs2", "sk_helicopter_num_bombs3"},
+        DamageType = DMG_AIRBOAT
+    },
+    ["npc_antlionguard"] = {
+        DamageType = 0
+    },
+    ["npc_hunter"] = {
+        DamageType = 0
+    }
+}
+
 GAMETYPE.DefaultGlobalState = {
     ["gordon_precriminal"] = GLOBAL_OFF,
     ["gordon_invulnerable"] = GLOBAL_OFF,

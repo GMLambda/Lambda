@@ -186,19 +186,6 @@ function MAPSCRIPT:PostInit()
             return true -- Suppress
         end)
 
-        GAMEMODE:WaitForInput("gunship_spawner_2", "Spawn", function(ent)
-            ent:RemoveTemplateData("OnDeath")
-            ent:AddTemplateData("squadname", "lambda_gunships")
-            ent:SetKeyValue("SpawnFrequency", "10")
-            ent:Enable()
-
-            ent.OnAllSpawnedDead = function(e)
-                TriggerOutputs({{"ag_siren", "StopSound", 0.0, ""}, {"lr_radioloop", "Disable", 0.0, ""}, {"citizen_standoff", "Kill", 0.0, ""}, {"aigf_combat", "Kill", 0.0, ""}, {"aisc_odessapostgunship", "Enable", 0.0, ""}, {"lr_squad_follow_*", "Kill", 0.0, ""}, {"post_gunship_jeep_relay*", "Enable", 0.0, ""}, {"aigf_odessapostgunship*", "Activate", 0.10, ""}, {"ss_post**", "BeginSequence", 2.00, ""}, {"gunshipdown_music*", "PlaySound", 3.00, ""}})
-            end
-
-            return true
-        end)
-
         ents.WaitForEntityByName("gatekeeper", function(ent)
             ent:SetHealth(100)
             ent:Fire("SetDamageFilter", "filter_player")
